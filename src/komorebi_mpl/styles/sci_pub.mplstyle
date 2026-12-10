@@ -8,17 +8,17 @@
 # order; only the values differ.
 
 # ── Fonts ───────────────────────────────────────────────────────────────────
-# font.size is the base; the slots below are deliberately smaller so legends,
-# labels, ticks and annotations don't overwhelm the data. Free-floating text
-# boxes have no rcParam of their own, so code should use matplotlib *relative*
-# sizes ('small', 'x-small', ...) — fractions of this base, so they follow the
-# style too.
+# font.size is the base. Axis labels match it; titles, tick labels and legends
+# sit just below, so text stays legible when a 16x10 figure is shrunk to a
+# column width. Free-floating text boxes have no rcParam of their own, so code
+# should use matplotlib *relative* sizes ('small', 'x-small', ...) — fractions
+# of this base, so they follow the style too.
 font.size: 30
 axes.titlesize: 28
-axes.labelsize: 26
-xtick.labelsize: 22
-ytick.labelsize: 22
-legend.fontsize: 20
+axes.labelsize: 30
+xtick.labelsize: 28
+ytick.labelsize: 28
+legend.fontsize: 28
 figure.titlesize: 30
 font.family: sans-serif
 font.sans-serif: sans-serif, Arial, Liberation Sans, DejaVu Sans, Bitstream Vera Sans

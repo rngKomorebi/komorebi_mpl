@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1]
+
+**This release changes how existing styles render.** Axis labels, tick labels
+and legends are larger in every style. Pin `0.1.0` if you need the previous
+look.
+
+### Changed
+
+- **Larger text in every style**, so figures stay legible when a 16×10 figure
+  is shrunk to a column or half-column width in a paper. `axes.labelsize` now
+  equals the `font.size: 30` base (was `26`), tick labels are `28` (were `22`)
+  and `legend.fontsize` is `28` (was `20`). `font.size`, `axes.titlesize` and
+  `figure.titlesize` are unchanged. All 12 sheets still share one typography
+  scale.
+
 ## [0.1.0] - 2026-08-02
 
 Every style sheet rebuilt onto one shared parameter template, two new styles,

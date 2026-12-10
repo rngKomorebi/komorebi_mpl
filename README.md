@@ -227,9 +227,10 @@ matplotlib default that some other style happened to set.
 
 Three conventions are worth knowing:
 
-- **Typography is one scale in every style.** `font.size: 30` is the base and
-  every other slot is deliberately smaller (`axes.titlesize: 28`,
-  `axes.labelsize: 26`, tick labels `22`, `legend.fontsize: 20`). Free-floating
+- **Typography is one scale in every style.** `font.size: 30` is the base,
+  axis labels match it (`axes.labelsize: 30`) and the rest sit just below
+  (`axes.titlesize: 28`, tick labels `28`, `legend.fontsize: 28`), so text
+  stays legible when a 16×10 figure is shrunk to a column width. Free-floating
   text has no rcParam of its own, so in your own code use matplotlib *relative*
   sizes (`fontsize="small"`, `"x-small"`, ...) — they are fractions of that base
   and therefore follow the style too.
