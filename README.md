@@ -7,7 +7,7 @@
 A collection of matplotlib style sheets for scientific plots — from
 publication-ready and greyscale-print-safe to warm parchment and neon-on-dark.
 
-Every sheet is built on **one shared template**: the same 66 parameters in the
+Every sheet is built on **one shared template**: the same 72 parameters in the
 same order, so styles differ only in their values and switching between them
 never leaves a stray matplotlib default behind.
 
@@ -219,7 +219,7 @@ histograms, salmon for the full sensor, and so on.
 
 ## Style structure
 
-Every sheet declares the **same 66 parameters in the same section order** —
+Every sheet declares the **same 72 parameters in the same section order** —
 Fonts, Figure, Axes, Ticks, Grid, Legend, Lines & markers, Box plots, Text
 boxes, Colors. Only the values differ. That makes styles diffable against each
 other, and it means switching styles never leaves a parameter sitting at a
@@ -227,13 +227,22 @@ matplotlib default that some other style happened to set.
 
 Three conventions are worth knowing:
 
-- **Typography is one scale in every style.** `font.size: 30` is the base,
-  axis labels match it (`axes.labelsize: 30`) and the rest sit just below
-  (`axes.titlesize: 28`, tick labels `28`, `legend.fontsize: 28`), so text
-  stays legible when a 16×10 figure is shrunk to a column width. Free-floating
-  text has no rcParam of its own, so in your own code use matplotlib *relative*
-  sizes (`fontsize="small"`, `"x-small"`, ...) — they are fractions of that base
-  and therefore follow the style too.
+- **Typography is one size, matched to print.** Every text slot (`font.size`,
+  axis labels, tick labels, legend, titles) is `40.4` pt in DejaVu Sans. A
+  16×10 in figure placed at half text width (`0.495\linewidth`, A4, 2.5 cm
+  margins) prints at 0.195×, i.e. 7.9 pt, which matches the x-height of 10 pt
+  Computer Modern — 1 pt below an 11 pt body text. Free-floating text has no
+  rcParam of its own, so in your own code use matplotlib *relative* sizes
+  (`fontsize="small"`, `"x-small"`, ...) — they are fractions of that base and
+  therefore follow the style too.
+- **One fixed layout in every style.** `figure.subplot.left/right/bottom/top`
+  (`0.160 / 0.963 / 0.179 / 0.972`), `axes.labelpad` and `savefig.bbox: standard`
+  are the same everywhere, so any two figures saved at 16×10 line up frame to
+  frame when placed side by side, whatever the style. The margins hold the axis
+  labels, a 2 mm gap and tick labels of up to ~4 characters and little else.
+  Don't use `tight_layout()` or `bbox_inches="tight"`: both move the frame.
+  Numbers switch to `10^n` notation from 10³ / 10⁻³ on, with no offsets
+  (`axes.formatter.*`).
 - **Text boxes mirror the legend.** `patch.facecolor` / `patch.edgecolor` are
   set to the same values as `legend.facecolor` / `legend.edgecolor`, so a text
   box and a legend are visually the same object. `patch.*` also colours box

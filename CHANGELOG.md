@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+**This release changes how existing styles render.** Text size, font and
+margins change in every style. Pin `0.1.1` if you need the previous look.
+
+### Changed
+
+- **Text sized for print.** Every text slot is `40.4` pt (was `30` / `28`) and
+  DejaVu Sans is now the first font. A 16×10 figure at half text width then
+  prints with the x-height of 10 pt Computer Modern, 1 pt below an 11 pt body.
+- **One fixed layout in every style.** All 12 sheets share
+  `figure.subplot.left/right/bottom/top: 0.160 / 0.963 / 0.179 / 0.972` (were
+  `0.125 / 0.93 / 0.11 / 0.94`), so figures align frame to frame
+  side by side. The margins are trimmed to the text they must hold, which cuts
+  the white space between panels placed in one row.
+- **Wider label gap.** `axes.labelpad` is `37` (8 pt + 2 mm in print); the two
+  outward-tick styles (`daplis`, `minimal`) subtract their tick length so the
+  axis label lands in the same place.
+
+### Added
+
+- `savefig.bbox: standard`: files are never cropped, so all have the same size.
+- `axes.formatter.limits: -3, 3`, `axes.formatter.useoffset: False` and
+  `axes.formatter.use_mathtext: True`: `10^n` notation from 10³ on, no offsets.
+
 ## [0.1.1]
 
 **This release changes how existing styles render.** Axis labels, tick labels
