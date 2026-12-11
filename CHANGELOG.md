@@ -5,6 +5,57 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0]
+
+**This release changes how existing styles render.** Text size, font and
+margins change in every style. Pin `0.1.1` if you need the previous look.
+
+### Changed
+
+- **Text sized for print.** Every text slot is `40.4` pt (was `30` / `28`) and
+  DejaVu Sans is now the first font. A 16×10 figure at half text width then
+  prints with the x-height of 10 pt Computer Modern, 1 pt below an 11 pt body.
+- **One fixed layout in every style.** All 12 sheets share
+  `figure.subplot.left/right/bottom/top: 0.160 / 0.963 / 0.179 / 0.972` (were
+  `0.125 / 0.93 / 0.11 / 0.94`), so figures align frame to frame
+  side by side. The margins are trimmed to the text they must hold, which cuts
+  the white space between panels placed in one row.
+- **Wider label gap.** `axes.labelpad` is `37` (8 pt + 2 mm in print); the two
+  outward-tick styles (`daplis`, `minimal`) subtract their tick length so the
+  axis label lands in the same place.
+- **Quieter grids.** `night_wave` and `sci_faded` turn the grid off;
+  `dapkel`, `sci_print`, `sci_pub` and `sci_pure` draw it in grey (`#808080`)
+  at `grid.alpha: 0.1`.
+- **Examples save with a plain `savefig`.** `examples/saving/how_to_save.py`
+  is rewritten around the layout engine (no `subplots_adjust`), and
+  `style_showcase.py` / `plot_examples.py` drop `bbox_inches="tight"`,
+  `tight_layout()` and `plt.style.use` in favour of the engine.
+- **Images regenerated** with the new look: the README gallery
+  (`docs/gallery/`), the `examples/figures/` images, and the saving example's
+  output, now in `examples/saving/saved_figures/` where the script writes it.
+
+### Added
+
+- **Komorebi layout engine** (`komorebi_mpl.layout.KomorebiLayout`), attached
+  to every new figure by `use()` and `apply()` (`layout=False` turns it off).
+  On each draw it writes a ScalarFormatter's 10^n into the axis label instead
+  of an offset text, fits right-hand colorbars and `twinx` / `twiny` axes inside
+  the fixed outer box so their figures align with plain ones, and keeps all
+  text on the canvas (clear of a `suptitle`, too). Grids of subplots get
+  matplotlib's constrained layout from the same engine. Plain `plt.figure()`
+  ... `plt.savefig()` code needs no layout calls.
+- `use()` switches the IPython inline preview to the uncropped canvas, so the
+  VS Code / Jupyter preview matches the saved file.
+- `savefig.bbox: standard`: files are never cropped, so all have the same size.
+- `axes.formatter.limits: -3, 3`, `axes.formatter.useoffset: False` and
+  `axes.formatter.use_mathtext: True`: `10^n` notation from 10³ on, no offsets.
+
+### Removed
+
+- **Python 3.9 support.** `requires-python` is now `>=3.10`. Python 3.9 reached
+  end of life in October 2025, and GitHub's Ubuntu runners no longer provide
+  it. Pin `0.1.1` on Python 3.9.
+
 ## [0.1.1]
 
 **This release changes how existing styles render.** Axis labels, tick labels

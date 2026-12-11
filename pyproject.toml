@@ -13,10 +13,9 @@ authors = [{ name = "Sergei Kulkov", email = "sergei.kulkov23@gmail.com" }]
 license = "MIT"
 license-files = ["LICENSE"]
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 keywords = ["matplotlib", "style", "stylesheet", "plotting", "visualization"]
 classifiers = [
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",

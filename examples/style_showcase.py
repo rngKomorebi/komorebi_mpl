@@ -12,6 +12,11 @@ the same figure shows the *same* data in every style.
 
 Doubles as a visual test: run it and inspect the saved PNGs.
 
+Every figure is saved with a plain ``plt.savefig``: the style fixes the canvas
+and the komorebi layout engine places the frame, so all files are 16x10 in and
+the single-plot figures share one frame. Multi-panel figures get matplotlib's
+constrained layout from the same engine.
+
 ``--gallery`` instead writes the small, committed set under ``docs/gallery/``
 that the README links to: one comparison grid across all styles, plus a
 four-plot card per style.
@@ -65,7 +70,7 @@ def _rng():
 def _save(style: str, name: str) -> None:
     folder = os.path.join(OUT_DIR, style)
     os.makedirs(folder, exist_ok=True)
-    plt.savefig(os.path.join(folder, name), bbox_inches="tight")
+    plt.savefig(os.path.join(folder, name))
     plt.close()
 
 
@@ -283,7 +288,6 @@ def plot_hist_fit(style: str) -> None:
     ax2.set_xlabel("$\\Delta t$ (ps)")
     ax2.set_ylabel("Residuals\n($\\sigma$)")
 
-    fig.tight_layout()
     _save(style, "05_hist_fit.png")
 
 
@@ -437,7 +441,6 @@ def plot_multipanel(style: str) -> None:
         bbox=dict(boxstyle="round,pad=0.3"),
     )
 
-    fig.tight_layout()
     _save(style, "10_multipanel.png")
 
 
@@ -453,7 +456,7 @@ def plot_shared_axes(style: str) -> None:
     signals = [np.sin(x), np.cos(x), np.sin(x) * np.cos(x)]
     labels = ["$\\sin$", "$\\cos$", "$\\sin\\cdot\\cos$"]
 
-    for ax, sig, lbl in zip(axes, signals, labels):
+    for ax, sig, lbl in zip(axes, signals, labels, strict=True):
         ax.plot(x, sig, label=lbl)
         ax.legend(loc="upper right")
         ax.set_ylabel(lbl)
@@ -469,7 +472,6 @@ def plot_shared_axes(style: str) -> None:
     )
 
     axes[-1].set_xlabel("$x$")
-    fig.tight_layout()
     _save(style, "11_shared_axes.png")
 
 
@@ -605,7 +607,7 @@ def plot_annotations(style: str) -> None:
 def plot_typography(style: str) -> None:
     komorebi_mpl.use(style)
     fig, ax = plt.subplots()
-    fig.suptitle(f"figure.titlesize = {plt.rcParams['figure.titlesize']}", y=1.04)
+    fig.suptitle(f"figure.titlesize = {plt.rcParams['figure.titlesize']}")
 
     ax.set_title(f"{style} — axes.titlesize = {plt.rcParams['axes.titlesize']}")
     ax.set_xlabel(f"axes.labelsize = {plt.rcParams['axes.labelsize']}")
@@ -749,22 +751,21 @@ def make_overview(style: str) -> None:
 
     ncols = 4
     nrows = -(-len(names) // ncols)
-    # The source figures are ~1500 px wide, so the tiles have to be that big
+    # The source figures are 1600 px wide, so the tiles have to be that big
     # too or the contact sheet turns into unreadable mush: 7.5 in at 200 dpi
     # is 1500 px per tile, i.e. roughly native resolution.
     tile_w, tile_h, dpi = 7.5, 5.0, 200
     # Neutral context so the montage itself is not styled
     with plt.style.context("default"):
         fig, axes = plt.subplots(
-            nrows, ncols, figsize=(tile_w * ncols, tile_h * nrows)
+            nrows, ncols, figsize=(tile_w * ncols, tile_h * nrows), layout="tight"
         )
-        for ax, name in zip(np.ravel(axes), names):
+        for ax, name in zip(np.ravel(axes), names, strict=False):
             ax.imshow(plt.imread(os.path.join(folder, name)))
             ax.set_title(name[:-4], fontsize=13)
         for ax in np.ravel(axes):
             ax.axis("off")
         fig.suptitle(style, fontsize=26)
-        fig.tight_layout()
         fig.savefig(
             os.path.join(folder, "00_overview.png"),
             dpi=dpi,
@@ -792,7 +793,7 @@ def _grid_tile(style: str) -> str:
     would just repeat it and eat space that the palette should be using.
     """
     komorebi_mpl.use(style)
-    fig, ax = plt.subplots(figsize=(9, 6))
+    fig, ax = plt.subplots()
 
     x = np.linspace(0, 2 * np.pi, 200)
     for k in range(1, 5):
@@ -813,7 +814,7 @@ def _grid_tile(style: str) -> str:
 
     path = os.path.join(OUT_DIR, style, "_grid_tile.png")
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    plt.savefig(path, bbox_inches="tight")
+    plt.savefig(path)
     plt.close()
     return path
 
@@ -822,7 +823,9 @@ def _montage(paths, ncols, out_path, dpi, suptitle=None, titles=None):
     """Tile already-saved PNGs into one figure, unstyled."""
     nrows = -(-len(paths) // ncols)
     with plt.style.context("default"):
-        fig, axes = plt.subplots(nrows, ncols, figsize=(7.0 * ncols, 4.6 * nrows))
+        fig, axes = plt.subplots(
+            nrows, ncols, figsize=(7.0 * ncols, 4.4 * nrows), layout="tight"
+        )
         flat = np.ravel(np.atleast_1d(axes))
         for i, ax in enumerate(flat):
             ax.axis("off")
@@ -832,7 +835,6 @@ def _montage(paths, ncols, out_path, dpi, suptitle=None, titles=None):
                     ax.set_title(titles[i], fontsize=17)
         if suptitle:
             fig.suptitle(suptitle, fontsize=24)
-        fig.tight_layout()
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
         fig.savefig(out_path, dpi=dpi, bbox_inches="tight", facecolor="white")
         plt.close(fig)
@@ -840,7 +842,7 @@ def _montage(paths, ncols, out_path, dpi, suptitle=None, titles=None):
 
 def build_gallery(styles) -> None:
     """Write the committed docs/gallery/ set the README links to."""
-    by_name = dict(zip([n for n, _ in PLOT_FUNCS], [f for _, f in PLOT_FUNCS]))
+    by_name = dict(PLOT_FUNCS)
     needed = {
         "01_lines.png": by_name["line plot"],
         "05_hist_fit.png": by_name["histogram + Gaussian fit"],
