@@ -61,7 +61,7 @@ axes.formatter.useoffset: False
 axes.formatter.use_mathtext: True
 axes.spines.top: True
 axes.spines.right: True
-axes.grid: True
+axes.grid: False
 axes.grid.which: both
 
 # ── Ticks ───────────────────────────────────────────────────────────────────
@@ -80,7 +80,7 @@ ytick.minor.size: 5
 xtick.minor.width: 1.2
 ytick.minor.width: 1.2
 
-# ── Grid — near-black, kept faint by the low alpha ──────────────────────────
+# ── Grid — off; near-black and faint if re-enabled ─────────────────────────
 grid.color: "#1A1A1A"
 grid.linestyle: --
 grid.linewidth: 1

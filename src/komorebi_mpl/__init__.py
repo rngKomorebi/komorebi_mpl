@@ -15,6 +15,8 @@ import matplotlib.pyplot as plt
 import matplotlib.style as style
 from matplotlib import rc_params_from_file
 
+from . import layout as _layout
+
 __all__ = ["apply", "apply_default", "style_path", "unlock", "use"]
 
 try:
@@ -55,7 +57,9 @@ def _spec(style_name, reset):
     return ["default", style_name]
 
 
-def apply(style_name: str = "komorebi", *, reset: bool = True) -> None:
+def apply(
+    style_name: str = "komorebi", *, reset: bool = True, layout: bool = True
+) -> None:
     """Apply a style to the current rcParams *without* closing any figures.
 
     This is the library-safe entry point: unlike 'use', it never touches the
@@ -70,16 +74,28 @@ def apply(style_name: str = "komorebi", *, reset: bool = True) -> None:
     reset : bool, optional
         Prepend ``"default"`` so the style replaces rather than layers on the
         previous one. The default is True.
+    layout : bool, optional
+        Attach the komorebi layout engine (:class:`komorebi_mpl.layout.KomorebiLayout`) to every
+        figure created from now on: x10^n moves into the axis labels and
+        colorbars / twin axes fit inside the fixed outer box. Always off for
+        ``"default"``. The default is True.
     """
     plt.style.use(_spec(style_name, reset))
+    _layout._enable(layout and style_name != "default")
 
 
-def use(style_name: str = "komorebi", *, reset: bool = True):
+def use(style_name: str = "komorebi", *, reset: bool = True, layout: bool = True):
     """Apply a style, lock it as the user's explicit choice, and return pyplot.
 
     Closes all open figures for a clean start and marks the style as
     user-locked so any later 'apply_default' from a package is a no-op — your
     explicit choice always wins.
+
+    With ``layout=True`` (the default) every new figure gets the komorebi
+    layout engine, so ``plt.figure()`` ... ``plt.savefig()`` gives aligned,
+    fixed-size figures with no extra calls (see :func:`apply`). In VS Code /
+    Jupyter the inline preview is also switched to the uncropped canvas, so it
+    matches the saved file.
 
     Example
     -------
@@ -90,7 +106,9 @@ def use(style_name: str = "komorebi", *, reset: bool = True):
     global _user_locked
     _user_locked = True
     plt.close("all")
-    apply(style_name, reset=reset)
+    apply(style_name, reset=reset, layout=layout)
+    if layout and style_name != "default":
+        _layout._uncrop_inline_preview()
     return plt
 
 

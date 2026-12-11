@@ -2,18 +2,23 @@
 
 The functions can be used with any of the styles, but honestly it works
 only with the 'night_wave' style.
+
+kmpl.apply switches style without closing the figures already open, and
+attaches the komorebi layout engine, so every figure here is ready to save
+with a plain plt.savefig(...).
 """
 
 import numpy as np
 from matplotlib import pyplot as plt
 
+import komorebi_mpl as kmpl
 from komorebi_mpl.functions import night_wave_func
 
 # >==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<
 #                           Faded scientific
 # >==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<
 
-plt.style.use("sci_faded")
+kmpl.apply("sci_faded")
 plt.figure()
 
 for i in range(7):
@@ -31,7 +36,7 @@ plt.title("'sci_faded' style")
 #                           Pure scientific
 # >==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<
 
-plt.style.use("sci_pure")
+kmpl.apply("sci_pure")
 plt.figure()
 
 for i in range(7):
@@ -49,7 +54,7 @@ plt.title("'sci_pure' style")
 #                          Night wave: lines
 # >==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<
 
-plt.style.use("night_wave")
+kmpl.apply("night_wave")
 plt.figure()
 
 for i in range(7):
@@ -67,7 +72,7 @@ plt.title("'night_wave' style")
 #                     Night wave: lines + neon glow
 # >==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<
 
-plt.style.use("night_wave")
+kmpl.apply("night_wave")
 plt.figure()
 
 for i in range(7):
@@ -87,7 +92,7 @@ night_wave_func.make_lines_glow()
 #                Night wave: lines + neon glow + gradient
 # >==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<
 
-plt.style.use("night_wave")
+kmpl.apply("night_wave")
 plt.figure()
 
 for i in range(7):
@@ -107,7 +112,7 @@ night_wave_func.add_glow_and_grad_fill()
 #                     Night wave: bar + gradient
 # >==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<
 
-plt.style.use("night_wave")
+kmpl.apply("night_wave")
 
 fig, ax = plt.subplots()
 for i in range(7):
@@ -134,7 +139,7 @@ plt.title("Bars + neon gradient")
 # >==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<
 
 np.random.seed(10)
-plt.style.use("night_wave")
+kmpl.apply("night_wave")
 
 plt.figure()
 for i in range(7):
@@ -160,7 +165,7 @@ plt.title("Histogram + neon gradient")
 #                     Night wave: scatter + neon
 # >==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<==>==<
 
-plt.style.use("night_wave")
+kmpl.apply("night_wave")
 np.random.seed(10)
 
 plt.subplots()

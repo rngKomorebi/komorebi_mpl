@@ -30,7 +30,8 @@ plt = kmpl.use("sci_pub")
 plt.plot([i for i in range(30)])
 ```
 
-Or register the styles and drive matplotlib yourself:
+Or register the styles and drive matplotlib yourself (style only, without the
+layout engine described below):
 
 ```python
 from matplotlib import pyplot as plt
@@ -58,11 +59,61 @@ This is how [dapkel](https://github.com/rngKomorebi/dapkel) and
 
 | function | what it does |
 |---|---|
-| `use(name)` | apply a style, close open figures, lock it as the user's choice, return `pyplot` |
-| `apply(name)` | apply a style to the current rcParams without touching open figures |
+| `use(name, layout=True)` | apply a style, close open figures, lock it as the user's choice, attach the layout engine to new figures, return `pyplot` |
+| `apply(name, layout=True)` | apply a style (and the layout engine) without touching open figures |
 | `apply_default(name)` | apply a package default; a no-op once `use()` has been called |
 | `unlock()` | clear the lock so `apply_default()` can take effect again |
 | `style_path(name)` | on-disk path of a bundled sheet |
+
+### Aligned figures with a plain `savefig`
+
+After `kmpl.use(...)`, plain matplotlib code gives figures that line up when
+placed side by side in a paper, in any style, with no margin or label code:
+
+```python
+import numpy as np
+import komorebi_mpl as kmpl
+from matplotlib import pyplot as plt
+
+kmpl.use("sci_pub")
+
+plt.figure()
+plt.hist2d(np.random.randn(10000), np.random.randn(10000), bins=40)
+plt.xlabel("Pixel x (-)")
+plt.ylabel("Pixel y (-)")
+plt.colorbar(label="Counts (-)")
+plt.savefig("hist2d.pdf")
+```
+
+The style sheets fix the canvas (16×10 in), the text size and the plot frame.
+`use()` also attaches the **komorebi layout engine**
+(`komorebi_mpl.layout.KomorebiLayout`) to every new figure. It runs on each
+draw and `savefig`:
+
+- **10^n goes into the axis label.** `"Counts (-)"` becomes `"Counts (10³)"`
+  and `"Δt (ps)"` becomes `"Δt (10³ ps)"`, instead of a "×10³" at the end of
+  the axis. Write labels as `"Name (unit)"` for this to read well.
+- **Colorbars and twin axes stay inside the outer box.** The frame shrinks, so
+  the outermost label of a right-hand `colorbar()` or `twinx()` axis ends where
+  a plain frame ends. A figure with a colorbar lines up with a plain one.
+- **No text is cut off.** Anything that would still leave the canvas pushes
+  the frame in.
+
+The fixed frame applies to single-plot figures (insets inside the frame are
+fine). Grids from `plt.subplots(1, 2)` and plots with a horizontal colorbar
+get matplotlib's constrained layout from the same engine, so their labels stay
+on the canvas without any call; they don't share the fixed frame. Hand-placed
+axes (`fig.add_axes`) are never moved. `fig.subplots_adjust(...)` redefines the
+outer box, and on a grid it switches the automatic placement off. A title or
+`suptitle` pushes the frame down rather than leaving the canvas. Don't use
+`tight_layout()` or `bbox_inches="tight"`: both undo the fixed frame. Use `kmpl.use(name, layout=False)` to turn the engine off;
+`plt.style.use(name)` applies the style alone, without it. In VS Code or
+Jupyter, `use()` also switches the inline preview to the uncropped canvas, so
+it matches the saved file.
+
+Text is sized for a figure placed at half text width
+(`0.495\linewidth`, A4, 2.5 cm margins), where it prints like 10 pt body text.
+At other widths it scales with the figure.
 
 ## Styles
 
@@ -213,6 +264,10 @@ histograms, salmon for the full sensor, and so on.
   regenerated from a fixed seed inside each plot function, so every style shows
   identical numbers. This output is gitignored; `docs/gallery/` holds the small
   committed subset shown above.
+
+- **[`examples/saving/how_to_save.py`](https://github.com/rngKomorebi/komorebi_mpl/blob/main/examples/saving/how_to_save.py)** —
+  saving figures that line up: a line plot, a 2D histogram with a colorbar, twin
+  axes, insets and a two-panel grid, each with a plain `plt.savefig`.
 
 - **[`examples/plot_examples.py`](https://github.com/rngKomorebi/komorebi_mpl/blob/main/examples/plot_examples.py)** — short,
   self-contained snippets per style and per `night_wave` helper.

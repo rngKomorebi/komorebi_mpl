@@ -62,7 +62,7 @@ axes.formatter.useoffset: False
 axes.formatter.use_mathtext: True
 axes.spines.top: True
 axes.spines.right: True
-axes.grid: True
+axes.grid: False
 axes.grid.which: both
 
 # ── Ticks ───────────────────────────────────────────────────────────────────
@@ -81,7 +81,7 @@ ytick.minor.size: 5
 xtick.minor.width: 1.2
 ytick.minor.width: 1.2
 
-# ── Grid — cool pale blue, faint against the dark background ────────────────
+# ── Grid — off; cool pale blue if re-enabled ───────────────────────────────
 grid.color: "#AAC7DF"
 grid.linestyle: --
 grid.linewidth: 1

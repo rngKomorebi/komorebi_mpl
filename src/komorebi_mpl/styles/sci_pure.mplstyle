@@ -78,11 +78,11 @@ ytick.minor.size: 5
 xtick.minor.width: 1.2
 ytick.minor.width: 1.2
 
-# ── Grid — near-black, kept faint by the low alpha ──────────────────────────
-grid.color: "#1A1A1A"
+# ── Grid — grey, very faint ────────────────────────────────────────────────
+grid.color: "#808080"
 grid.linestyle: --
 grid.linewidth: 1
-grid.alpha: 0.3
+grid.alpha: 0.1
 
 # ── Legend ──────────────────────────────────────────────────────────────────
 legend.frameon: True

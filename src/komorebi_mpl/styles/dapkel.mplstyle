@@ -80,11 +80,11 @@ ytick.minor.size: 5
 xtick.minor.width: 1.2
 ytick.minor.width: 1.2
 
-# ── Grid (used by the plots that call ax.grid; heatmaps do not) ──────────────
-grid.color: "#B7C9C9"
+# ── Grid — grey, very faint (plots that call ax.grid; heatmaps do not) ─────
+grid.color: "#808080"
 grid.linestyle: --
 grid.linewidth: 0.8
-grid.alpha: 0.6
+grid.alpha: 0.1
 
 # ── Legend ──────────────────────────────────────────────────────────────────
 legend.frameon: True

@@ -7,7 +7,6 @@ on any of the bundled sheets.
 
 # PEP 585 builtin generics ('list[Line2D]') are used directly: they are valid
 # at runtime from Python 3.9 on, which is this package's floor.
-from typing import Optional, Union
 
 import matplotlib as mpl
 import matplotlib.colors as mcolors
@@ -23,11 +22,11 @@ def _identity(x):
 
 
 def make_lines_glow(
-    ax: Optional[plt.Axes] = None,
+    ax: plt.Axes | None = None,
     n_glow_lines: int = 20,
     diff_linewidth: float = 1.05,
     alpha_line: float = 0.3,
-    lines: Union[Line2D, list[Line2D]] = None,
+    lines: Line2D | list[Line2D] = None,
 ) -> None:
     """
     Add a glow effect to lines in a Matplotlib axes.
@@ -84,8 +83,8 @@ def make_lines_glow(
 
 
 def add_gradient_fill(
-    ax: Optional[plt.Axes] = None,
-    alpha_gradientglow: Union[float, tuple[float, float]] = 0.45,
+    ax: plt.Axes | None = None,
+    alpha_gradientglow: float | tuple[float, float] = 0.45,
     gradient_start: str = "bottom",
     N_sampling_points: int = 50,
 ) -> None:
@@ -207,7 +206,7 @@ def add_gradient_fill(
 
 
 def add_glow_and_grad_fill(
-    ax: Optional[plt.Axes] = None,
+    ax: plt.Axes | None = None,
 ):
     """Add glow and gradient to line plots.
 
@@ -222,7 +221,7 @@ def add_glow_and_grad_fill(
 
 
 def make_scatter_glow(
-    ax: Optional[plt.Axes] = None,
+    ax: plt.Axes | None = None,
     n_glow_lines: int = 20,
     diff_dotwidth: float = 1.2,
     alpha: float = 0.45,
@@ -266,7 +265,7 @@ def make_scatter_glow(
 
 def add_bar_gradient(
     bars: mpl.container.BarContainer,
-    ax: Optional[plt.Axes] = None,
+    ax: plt.Axes | None = None,
     horizontal: bool = False,
 ) -> None:
     """
@@ -321,7 +320,7 @@ def add_bar_gradient(
 
 def add_hist_gradient(
     hist_container: mpl.container.BarContainer,
-    ax: Optional[plt.Axes] = None,
+    ax: plt.Axes | None = None,
     horizontal: bool = False,
 ) -> None:
     """

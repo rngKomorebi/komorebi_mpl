@@ -74,11 +74,11 @@ ytick.minor.size: 5
 xtick.minor.width: 1.2
 ytick.minor.width: 1.2
 
-# ── Grid — dotted and faint, so it never competes with the data ─────────────
-grid.color: "#262626"
+# ── Grid — grey, dotted, very faint ────────────────────────────────────────
+grid.color: "#808080"
 grid.linestyle: :
 grid.linewidth: 0.8
-grid.alpha: 0.25
+grid.alpha: 0.1
 
 # ── Legend ──────────────────────────────────────────────────────────────────
 legend.frameon: True
