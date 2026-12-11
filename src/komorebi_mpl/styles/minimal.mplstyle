@@ -42,9 +42,9 @@ figure.frameon: False
 # line up frame to frame when placed side by side. They hold the y label, the
 # 2 mm label gap and tick labels up to ~4 characters, and little else. Never
 # use tight_layout or bbox_inches="tight": both move the frame.
-figure.subplot.left: 0.160
+figure.subplot.left: 0.176
 figure.subplot.right: 0.963
-figure.subplot.bottom: 0.179
+figure.subplot.bottom: 0.205
 figure.subplot.top: 0.972
 figure.facecolor: "#FFFFFF"
 savefig.facecolor: "#FFFFFF"
@@ -56,8 +56,8 @@ axes.facecolor: "#FFFFFF"
 axes.edgecolor: "#4D4D4D"
 axes.linewidth: 1.2
 axes.titlepad: 16
-# 8 pt + 2 mm in print between tick labels and axis label (minus the outward tick length)
-axes.labelpad: 29
+# 8 pt + 2 mm in print between tick labels and axis label
+axes.labelpad: 37
 # Numbers: scientific notation from 1e3 / 1e-3 on, written as 10^n, no offset
 axes.formatter.limits: -3, 3
 axes.formatter.useoffset: False
@@ -76,6 +76,10 @@ xtick.minor.visible: False
 ytick.minor.visible: False
 xtick.major.size: 8
 ytick.major.size: 8
+# Tick labels 22 pt from the frame (8 pt tick + 14 pt pad), the same
+# in every style: the x and y labels at the bottom-left corner never touch
+xtick.major.pad: 14
+ytick.major.pad: 14
 xtick.major.width: 1.2
 ytick.major.width: 1.2
 xtick.minor.size: 4

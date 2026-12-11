@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.2.1] - 2026-12-12
+
+### Fixed
+
+- **Tick labels no longer collide at the bottom-left corner.** The tick-label
+  pad was matplotlib's `3.5` pt, sized for 10 pt text. At `40.4` pt the lowest
+  y label and the first x label overlapped (`0.0` over `15`), most in the
+  inward-tick styles. Tick labels now sit 22 pt from the frame in every style:
+  `xtick.major.pad` / `ytick.major.pad` is `22` for inward ticks, `12` in
+  `daplis` and `14` in `minimal` (tick length + pad = 22). The corner labels
+  then keep at least ~8 pt between them, log axes included. Tick directions
+  are unchanged. Every sheet now has 74 parameters.
+
+### Changed
+
+- **Margins grow to fit the pad.** `figure.subplot.left/bottom` are
+  `0.176 / 0.205` (were `0.160 / 0.179`), so the axis labels and room for
+  ~4-character tick labels are kept. The frame is about 2% narrower and 3%
+  shorter, so figures saved with 0.2.0 no longer align frame to frame with
+  new ones.
+- `axes.labelpad` is `37` in every style. `daplis` (was `27`) and `minimal`
+  (was `29`) no longer subtract their tick length, because the 22 pt label
+  distance now includes it.
+- **Images regenerated**: the README gallery, `examples/figures/` and the
+  saving example's output.
+
 ## [0.2.0]
 
 **This release changes how existing styles render.** Text size, font and
