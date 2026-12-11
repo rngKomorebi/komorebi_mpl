@@ -30,6 +30,9 @@ margins change in every style. Pin `0.1.1` if you need the previous look.
   is rewritten around the layout engine (no `subplots_adjust`), and
   `style_showcase.py` / `plot_examples.py` drop `bbox_inches="tight"`,
   `tight_layout()` and `plt.style.use` in favour of the engine.
+- **Images regenerated** with the new look: the README gallery
+  (`docs/gallery/`), the `examples/figures/` images, and the saving example's
+  output, now in `examples/saving/saved_figures/` where the script writes it.
 
 ### Added
 
