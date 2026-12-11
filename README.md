@@ -7,7 +7,7 @@
 A collection of matplotlib style sheets for scientific plots — from
 publication-ready and greyscale-print-safe to warm parchment and neon-on-dark.
 
-Every sheet is built on **one shared template**: the same 72 parameters in the
+Every sheet is built on **one shared template**: the same 74 parameters in the
 same order, so styles differ only in their values and switching between them
 never leaves a stray matplotlib default behind.
 
@@ -274,7 +274,7 @@ histograms, salmon for the full sensor, and so on.
 
 ## Style structure
 
-Every sheet declares the **same 72 parameters in the same section order** —
+Every sheet declares the **same 74 parameters in the same section order** —
 Fonts, Figure, Axes, Ticks, Grid, Legend, Lines & markers, Box plots, Text
 boxes, Colors. Only the values differ. That makes styles diffable against each
 other, and it means switching styles never leaves a parameter sitting at a
@@ -291,9 +291,11 @@ Three conventions are worth knowing:
   (`fontsize="small"`, `"x-small"`, ...) — they are fractions of that base and
   therefore follow the style too.
 - **One fixed layout in every style.** `figure.subplot.left/right/bottom/top`
-  (`0.160 / 0.963 / 0.179 / 0.972`), `axes.labelpad` and `savefig.bbox: standard`
-  are the same everywhere, so any two figures saved at 16×10 line up frame to
-  frame when placed side by side, whatever the style. The margins hold the axis
+  (`0.176 / 0.963 / 0.205 / 0.972`), the tick-label and axis-label pads and
+  `savefig.bbox: standard` are the same everywhere, so any two figures saved at
+  16×10 line up frame to frame when placed side by side, whatever the style.
+  Tick labels sit 22 pt from the frame (tick length + pad), which keeps the x
+  and y labels at the bottom-left corner apart. The margins hold the axis
   labels, a 2 mm gap and tick labels of up to ~4 characters and little else.
   Don't use `tight_layout()` or `bbox_inches="tight"`: both move the frame.
   Numbers switch to `10^n` notation from 10³ / 10⁻³ on, with no offsets

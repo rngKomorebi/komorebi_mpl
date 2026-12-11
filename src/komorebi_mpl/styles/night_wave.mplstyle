@@ -40,9 +40,9 @@ figure.frameon: False
 # line up frame to frame when placed side by side. They hold the y label, the
 # 2 mm label gap and tick labels up to ~4 characters, and little else. Never
 # use tight_layout or bbox_inches="tight": both move the frame.
-figure.subplot.left: 0.160
+figure.subplot.left: 0.176
 figure.subplot.right: 0.963
-figure.subplot.bottom: 0.179
+figure.subplot.bottom: 0.205
 figure.subplot.top: 0.972
 figure.facecolor: "#221D2F"
 savefig.facecolor: "#221D2F"
@@ -74,6 +74,10 @@ xtick.minor.visible: True
 ytick.minor.visible: True
 xtick.major.size: 10
 ytick.major.size: 10
+# Tick labels 22 pt from the frame, the same in every style: the x and y
+# labels at the bottom-left corner never touch
+xtick.major.pad: 22
+ytick.major.pad: 22
 xtick.major.width: 2
 ytick.major.width: 2
 xtick.minor.size: 5
