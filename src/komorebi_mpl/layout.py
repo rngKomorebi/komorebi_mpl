@@ -4,10 +4,12 @@ The style sheets fix the plot frame of every figure with
 ``figure.subplot.*``. Two things cannot be written as rcParams, and this
 engine does them each time a figure is drawn (on screen or in ``savefig``):
 
-* **10^n into the axis label.** A ScalarFormatter that scales its ticks puts
+* **x10^n into the axis label.** A ScalarFormatter that scales its ticks puts
   "x10^3" at the end of the axis, where it collides with neighbouring panels.
   The engine hides it and writes the factor into the label instead:
-  ``"Counts (-)"`` -> ``"Counts (10^3)"``, ``"Δt (ps)"`` -> ``"Δt (10^3 ps)"``.
+  ``"Counts (-)"`` -> ``"Counts (×10^3)"``, ``"Δt (ps)"`` -> ``"Δt (×10^3 ps)"``.
+  The multiplication sign says what to do with the tick values: a tick at 2.5
+  under "Counts (×10^3)" means 2500 counts.
 * **Colorbars and twin axes inside the same outer box.** The plot frame
   shrinks so that the outermost label of a right-hand colorbar or ``twinx``
   axis ends where a plain frame ends (and a ``twiny`` label where its top
@@ -47,8 +49,8 @@ _UNIT_RE = re.compile(r"\(([^()]*)\)\s*$")
 
 
 def _with_factor(label, order):
-    """Write 10^order into a "Name (unit)" label."""
-    factor = rf"$10^{{{order}}}$"
+    """Write x10^order into a "Name (unit)" label."""
+    factor = rf"$\times 10^{{{order}}}$"
     unit = _UNIT_RE.search(label)
     if unit is None:
         return f"{label} ({factor})"

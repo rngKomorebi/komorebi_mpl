@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The axis-label factor reads `×10^n`.** The layout engine now writes
+  `"Counts (×10³)"` and `"Δt (×10³ ps)"` (was `"Counts (10³)"`), so the label
+  says to multiply the tick values rather than looking like a unit. The
+  threshold is unchanged: `10^n` notation still starts at 10³ / 10⁻³.
+- Saving-example images with a factor in their labels regenerated.
+
 ## [0.2.1] - 2026-12-12
 
 ### Fixed

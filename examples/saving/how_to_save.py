@@ -43,7 +43,7 @@ plt.colorbar(label="Counts (-)")
 plt.savefig(os.path.join(out_dir, "hist2d_colorbar.png"))
 
 
-# Twin y axes: same rule as the colorbar. Counts above 1000 get "(10^3)" in
+# Twin y axes: same rule as the colorbar. Counts above 1000 get "(×10^3)" in
 # the label instead of a x10^3 at the top of the axis
 pixel = np.arange(256)
 

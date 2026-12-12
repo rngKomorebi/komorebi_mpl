@@ -185,10 +185,10 @@ def test_twin_group_ends_at_plain_frame():
 @pytest.mark.parametrize(
     ("label", "data", "expected"),
     [
-        ("Counts (-)", [0, 2500], "Counts ($10^{3}$)"),
-        (r"$\Delta$t (ps)", [-6500, -4500], r"$\Delta$t ($10^{3}$ ps)"),
-        ("Probability (-)", [1e-5, 4e-4], "Probability ($10^{-4}$)"),
-        ("Signal", [0, 2e4], "Signal ($10^{4}$)"),
+        ("Counts (-)", [0, 2500], "Counts ($\\times 10^{3}$)"),
+        (r"$\Delta$t (ps)", [-6500, -4500], r"$\Delta$t ($\times 10^{3}$ ps)"),
+        ("Probability (-)", [1e-5, 4e-4], "Probability ($\\times 10^{-4}$)"),
+        ("Signal", [0, 2e4], "Signal ($\\times 10^{4}$)"),
         ("Rate (kHz)", [0, 100], "Rate (kHz)"),
     ],
 )
@@ -212,7 +212,7 @@ def test_label_rewrite_is_idempotent_and_follows_data():
     ax = plt.gca()
     for _ in range(3):
         _draw(ax.figure)
-    assert ax.yaxis.label.get_text() == "Counts ($10^{3}$)"
+    assert ax.yaxis.label.get_text() == "Counts ($\\times 10^{3}$)"
     line.set_ydata([0, 50])
     ax.relim()
     ax.autoscale_view()
@@ -223,7 +223,7 @@ def test_label_rewrite_is_idempotent_and_follows_data():
     ax.relim()
     ax.autoscale_view()
     _draw(ax.figure)
-    assert ax.yaxis.label.get_text() == "Events ($10^{3}$)"
+    assert ax.yaxis.label.get_text() == "Events ($\\times 10^{3}$)"
 
 
 def test_grid_of_subplots_gets_constrained_layout():
@@ -235,7 +235,7 @@ def test_grid_of_subplots_gets_constrained_layout():
         ax.set_xlabel("x (-)")
         ax.set_ylabel("Counts (-)")
     r = _draw(fig)
-    assert ax1.yaxis.label.get_text() == "Counts ($10^{3}$)"
+    assert ax1.yaxis.label.get_text() == "Counts ($\\times 10^{3}$)"
     boxes = [ax.get_tightbbox(r) for ax in (ax1, ax2)]
     assert min(b.x0 for b in boxes) >= 0
     assert max(b.x1 for b in boxes) <= fig.bbox.width

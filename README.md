@@ -90,8 +90,8 @@ The style sheets fix the canvas (16×10 in), the text size and the plot frame.
 (`komorebi_mpl.layout.KomorebiLayout`) to every new figure. It runs on each
 draw and `savefig`:
 
-- **10^n goes into the axis label.** `"Counts (-)"` becomes `"Counts (10³)"`
-  and `"Δt (ps)"` becomes `"Δt (10³ ps)"`, instead of a "×10³" at the end of
+- **×10^n goes into the axis label.** `"Counts (-)"` becomes `"Counts (×10³)"`
+  and `"Δt (ps)"` becomes `"Δt (×10³ ps)"`, instead of a "×10³" at the end of
   the axis. Write labels as `"Name (unit)"` for this to read well.
 - **Colorbars and twin axes stay inside the outer box.** The frame shrinks, so
   the outermost label of a right-hand `colorbar()` or `twinx()` axis ends where
