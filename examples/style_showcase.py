@@ -90,7 +90,7 @@ def plot_lines(style: str) -> None:
     ax.set_title(f"{style} — line plot")
     ax.legend(loc="upper right")
 
-    # Text box: shape only, so the colors come from patch.* in the style
+    # Text box drawn like the legend: komorebi_mpl.text_box() reads legend.*
     ax.text(
         0.02,
         0.97,
@@ -98,7 +98,7 @@ def plot_lines(style: str) -> None:
         transform=ax.transAxes,
         va="top",
         fontsize="small",
-        bbox=dict(boxstyle="round,pad=0.4"),
+        bbox=komorebi_mpl.text_box("round,pad=0.4"),
     )
 
     _save(style, "01_lines.png")
@@ -130,7 +130,7 @@ def plot_scatter(style: str) -> None:
         ha="right",
         va="bottom",
         fontsize="small",
-        bbox=dict(boxstyle="round,pad=0.4"),
+        bbox=komorebi_mpl.text_box("round,pad=0.4"),
     )
 
     _save(style, "02_scatter.png")
@@ -173,7 +173,7 @@ def plot_bars(style: str) -> None:
         ha="right",
         va="top",
         fontsize="small",
-        bbox=dict(boxstyle="square,pad=0.3"),
+        bbox=komorebi_mpl.text_box("square,pad=0.3"),
     )
 
     _save(style, "03_bars.png")
@@ -204,7 +204,7 @@ def plot_histogram(style: str) -> None:
         transform=ax.transAxes,
         va="top",
         fontsize="small",
-        bbox=dict(boxstyle="round,pad=0.5"),
+        bbox=komorebi_mpl.text_box("round,pad=0.5"),
     )
 
     _save(style, "04_histogram.png")
@@ -279,7 +279,7 @@ def plot_hist_fit(style: str) -> None:
         transform=ax1.transAxes,
         va="top",
         fontsize="small",
-        bbox=dict(boxstyle="round,pad=0.5"),
+        bbox=komorebi_mpl.text_box("round,pad=0.5"),
     )
 
     # ── residuals ──
@@ -316,7 +316,7 @@ def plot_hist2d(style: str) -> None:
         transform=ax.transAxes,
         va="top",
         fontsize="small",
-        bbox=dict(boxstyle="round,pad=0.4"),
+        bbox=komorebi_mpl.text_box("round,pad=0.4"),
     )
 
     _save(style, "06_hist2d.png")
@@ -371,7 +371,7 @@ def plot_errorbar(style: str) -> None:
         transform=ax.transAxes,
         va="bottom",
         fontsize="small",
-        bbox=dict(boxstyle="round,pad=0.4"),
+        bbox=komorebi_mpl.text_box("round,pad=0.4"),
     )
 
     _save(style, "08_errorbar.png")
@@ -386,8 +386,8 @@ def plot_boxplot(style: str) -> None:
     fig, ax = plt.subplots()
 
     data = [rng.normal(k * 0.6, 0.4 + 0.1 * k, 200) for k in range(5)]
-    # patch_artist: the boxes are drawn with patch.facecolor / patch.edgecolor,
-    # i.e. the same colours as the style's text boxes and legend
+    # patch_artist: the boxes are drawn with patch.facecolor (the first cycle
+    # colour) and patch.edgecolor (the text colour)
     ax.boxplot(data, patch_artist=True, tick_labels=list("VWXYZ"))
 
     ax.set_xlabel("Group")
@@ -397,11 +397,11 @@ def plot_boxplot(style: str) -> None:
     ax.text(
         0.03,
         0.97,
-        "boxes use patch.*\n(same as this box)",
+        "boxes use patch.*\nthis box text_box()",
         transform=ax.transAxes,
         va="top",
         fontsize="small",
-        bbox=dict(boxstyle="round,pad=0.4"),
+        bbox=komorebi_mpl.text_box("round,pad=0.4"),
     )
 
     _save(style, "09_boxplot.png")
@@ -438,7 +438,7 @@ def plot_multipanel(style: str) -> None:
         transform=ax2.transAxes,
         va="top",
         fontsize="small",
-        bbox=dict(boxstyle="round,pad=0.3"),
+        bbox=komorebi_mpl.text_box("round,pad=0.3"),
     )
 
     _save(style, "10_multipanel.png")
@@ -468,7 +468,7 @@ def plot_shared_axes(style: str) -> None:
         transform=axes[0].transAxes,
         va="top",
         fontsize="x-small",
-        bbox=dict(boxstyle="round,pad=0.3"),
+        bbox=komorebi_mpl.text_box("round,pad=0.3"),
     )
 
     axes[-1].set_xlabel("$x$")
@@ -501,7 +501,7 @@ def plot_logscale(style: str) -> None:
         ha="right",
         va="bottom",
         fontsize="small",
-        bbox=dict(boxstyle="round,pad=0.4"),
+        bbox=komorebi_mpl.text_box("round,pad=0.4"),
     )
 
     _save(style, "12_logscale.png")
@@ -535,7 +535,7 @@ def plot_colormap(style: str) -> None:
         transform=ax.transAxes,
         va="top",
         fontsize="small",
-        bbox=dict(boxstyle="round,pad=0.4"),
+        bbox=komorebi_mpl.text_box("round,pad=0.4"),
     )
 
     _save(style, "13_colormap.png")
@@ -560,13 +560,13 @@ def plot_annotations(style: str) -> None:
         arrowprops=dict(arrowstyle="->", shrinkB=5),
     )
 
-    # Plain text box — colors from patch.*
+    # Text box drawn like the legend frame
     ax.text(
         4.5,
         0.45,
         "Plain text box\n$y = \\sin(x)$",
         fontsize="small",
-        bbox=dict(boxstyle="round,pad=0.4"),
+        bbox=komorebi_mpl.text_box("round,pad=0.4"),
     )
 
     # Arrow annotation with a box
@@ -576,13 +576,13 @@ def plot_annotations(style: str) -> None:
         xytext=(3 * np.pi / 2 - 1.6, -0.35),
         fontsize="small",
         arrowprops=dict(arrowstyle="->", shrinkB=5),
-        bbox=dict(boxstyle="round,pad=0.3"),
+        bbox=komorebi_mpl.text_box("round,pad=0.3"),
     )
 
     # AnchoredText. Matplotlib hardcodes its frame to white/black and ignores
-    # patch.*, so the colours have to be pulled from the active rcParams by
-    # hand — see the README. Without these three lines this box comes out a
-    # solid white rectangle, invisible-on-invisible under the dark styles.
+    # the rcParams, so the legend's colours have to be pulled in by hand —
+    # see the README. Without these three lines this box comes out a solid
+    # white rectangle, invisible-on-invisible under the dark styles.
     at = AnchoredText(
         "AnchoredText\n(rcParams frame)",
         loc="upper left",
@@ -590,8 +590,8 @@ def plot_annotations(style: str) -> None:
         frameon=True,
     )
     at.patch.set_boxstyle("round,pad=0.3")
-    at.patch.set_facecolor(plt.rcParams["patch.facecolor"])
-    at.patch.set_edgecolor(plt.rcParams["patch.edgecolor"])
+    at.patch.set_facecolor(plt.rcParams["legend.facecolor"])
+    at.patch.set_edgecolor(plt.rcParams["legend.edgecolor"])
     ax.add_artist(at)
 
     ax.set_xlabel("$x$")
@@ -638,7 +638,7 @@ def plot_typography(style: str) -> None:
             transform=ax.transAxes,
             va="center",
             fontsize=size if rel is None else rel,
-            bbox=dict(boxstyle="round,pad=0.3") if i == 0 else None,
+            bbox=komorebi_mpl.text_box("round,pad=0.3") if i == 0 else None,
         )
 
     _save(style, "15_typography.png")
@@ -744,7 +744,8 @@ def make_overview(style: str) -> None:
     names = sorted(
         f
         for f in os.listdir(folder)
-        if f.endswith(".png") and not f.startswith("00_")
+        # "_grid_tile.png" belongs to the gallery, not to this contact sheet
+        if f.endswith(".png") and not f.startswith(("00_", "_"))
     )
     if not names:
         return
@@ -809,7 +810,7 @@ def _grid_tile(style: str) -> str:
         transform=ax.transAxes,
         va="top",
         fontsize="small",
-        bbox=dict(boxstyle="round,pad=0.4"),
+        bbox=komorebi_mpl.text_box("round,pad=0.4"),
     )
 
     path = os.path.join(OUT_DIR, style, "_grid_tile.png")
@@ -852,10 +853,11 @@ def build_gallery(styles) -> None:
 
     for style in styles:
         folder = os.path.join(OUT_DIR, style)
+        # Always redraw: reusing figures from an earlier run would put a
+        # stale look into the committed cards after a style edit
         for name, fn in needed.items():
-            if not os.path.exists(os.path.join(folder, name)):
-                print(f"  {style} — generating {name}")
-                fn(style)
+            print(f"  {style} — generating {name}")
+            fn(style)
 
         print(f"  {style} — card")
         _montage(
@@ -867,6 +869,11 @@ def build_gallery(styles) -> None:
             titles=["line plot", "histogram & Gaussian fit", "box plot", "annotations"],
         )
 
+    if list(styles) != STYLES:
+        # The grid is the one image that shows every style; a subset would
+        # overwrite it with fewer tiles
+        print("  all-styles grid skipped (needs every style; run --gallery alone)")
+        return
     print("  all-styles comparison grid")
     tiles = [_grid_tile(s) for s in styles]
     _montage(
@@ -919,7 +926,8 @@ if __name__ == "__main__":
     if gallery_only:
         print("Building README gallery…")
         build_gallery(requested)
-        raise SystemExit(f"\nGallery written to: {GALLERY_DIR}{os.sep}")
+        print(f"\nGallery written to: {GALLERY_DIR}{os.sep}")
+        sys.exit(0)  # SystemExit("message") would exit with status 1
 
     for style in requested:
         print(style)

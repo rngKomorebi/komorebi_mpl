@@ -8,6 +8,16 @@ on:
   release:
     types: [published]
 
+# Read-only by default; only the jobs that need more ask for it
+permissions:
+  contents: read
+
+# The tag name is user-controlled text. It reaches shell scripts only through
+# this variable, never spliced in with ${{ }}, so a tag like "v1.0.0$(cmd)"
+# is data, not a command.
+env:
+  TAG: ${{ github.event.release.tag_name }}
+
 jobs:
   check:
     name: Check tag against CHANGELOG
@@ -19,6 +29,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -32,12 +43,14 @@ jobs:
       - name: Report which commit this release is built from
         # Diagnostic only - must never fail the release.
         continue-on-error: true
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           echo "tag    : ${GITHUB_REF_NAME}"
           echo "commit : ${GITHUB_SHA}"
-          if git fetch origin "${{ github.event.repository.default_branch }}" --quiet; then
+          if git fetch origin "$DEFAULT_BRANCH" --quiet; then
             behind=$(git rev-list --count "${GITHUB_SHA}..FETCH_HEAD" 2>/dev/null || echo "?")
-            echo "behind ${{ github.event.repository.default_branch }} by: $behind commit(s)"
+            echo "behind $DEFAULT_BRANCH by: $behind commit(s)"
             if [ "$behind" != "?" ] && [ "$behind" -gt 0 ]; then
               echo "::warning::This tag is $behind commit(s) behind the default branch," \
                    "so this run uses the workflow files as they were at ${GITHUB_SHA}," \
@@ -48,11 +61,14 @@ jobs:
       - name: Derive version from the release tag
         id: version
         run: |
-          tag="${{ github.event.release.tag_name }}"
-          version="${tag#v}"
-          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([abrc.].*)?$ ]]; then
-            echo "::error::Tag '$tag' is not a valid version tag." \
-                 "Use vMAJOR.MINOR.PATCH, e.g. v0.1.0."
+          version="${TAG#v}"
+          # Canonical PEP 440 only (0.3.0, 0.3.0rc1, 0.3.0.post1, 0.3.0.dev2):
+          # setuptools_scm normalises anything else ("0.3.0.rc1" -> "0.3.0rc1"),
+          # and the built version would then fail to match the tag - but only
+          # after the tests had run. Same pattern as tools/release.py.
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+)?(\.post[0-9]+)?(\.dev[0-9]+)?$ ]]; then
+            echo "::error::Tag '$TAG' is not a valid version tag." \
+                 "Use vMAJOR.MINOR.PATCH, e.g. v0.1.0 or v0.3.0rc1."
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -60,9 +76,10 @@ jobs:
       # Fails the release if CHANGELOG.md has no section for this version, so
       # a tag can never ship without its entry.
       - name: Extract release notes
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          python tools/changelog.py "${{ steps.version.outputs.version }}" \
-            > release-notes.md
+          python tools/changelog.py "$VERSION" > release-notes.md
           cat release-notes.md
 
       - uses: actions/upload-artifact@v4
@@ -78,6 +95,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -102,6 +120,7 @@ jobs:
         with:
           # setuptools_scm reads the tag the release was cut from.
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -127,16 +146,15 @@ jobs:
       # plumbing bug it is.
       - name: Verify built version matches the tag
         run: |
-          tag="${{ github.event.release.tag_name }}"
-          if [ -z "$tag" ]; then
+          if [ -z "$TAG" ]; then
             echo "::notice::Manual run with no release tag - skipping version check."
             exit 0
           fi
-          expected="${tag#v}"
+          expected="${TAG#v}"
           built=$(ls dist/*.tar.gz | sed -E 's|.*-([^-]+)\.tar\.gz$|\1|')
           echo "tag says: $expected / built: $built"
           if [ "$built" != "$expected" ]; then
-            echo "::error::Built version '$built' does not match tag '$tag'."
+            echo "::error::Built version '$built' does not match tag '$TAG'."
             echo "A '.devN+g<sha>' suffix means the checkout is not on the tagged"
             echo "commit, so setuptools_scm counted commits past the last tag."
             exit 1
@@ -157,15 +175,21 @@ jobs:
       url: https://pypi.org/p/komorebi_mpl
     permissions:
       id-token: write  # required for PyPI trusted publishing (OIDC)
+    # This job holds the PyPI upload token (OIDC), so its actions are pinned
+    # to commit SHAs rather than movable tags or branches.
     steps:
       - name: Download distribution artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
         with:
           name: dist
           path: dist/
 
       - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e  # v1.13.0
+        with:
+          # A re-run after a successful upload then passes instead of failing
+          # on "file already exists", so the later jobs can still run
+          skip-existing: true
 
   release-notes:
     name: Fill release notes from CHANGELOG
@@ -181,15 +205,23 @@ jobs:
       - name: Update the release body
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
         run: |
           VERSION="${TAG#v}"
+          marker="Install: \`pip install komorebi_mpl==$VERSION\`"
+          current=$(gh release view "$TAG" --repo "$REPO" --json body -q .body)
+          if printf '%s' "$current" | grep -qF "$marker"; then
+            echo "::notice::Release body already carries the notes - leaving it."
+            exit 0
+          fi
           {
+            # Keep whatever was written on the web UI, notes below it
+            if [ -n "$current" ]; then
+              printf '%s\n\n' "$current"
+            fi
             cat release-notes.md
             echo
             echo "---"
-            echo "Install: \`pip install komorebi_mpl==$VERSION\`"
+            echo "$marker"
           } > body.md
-          gh release edit "$TAG" \
-            --repo "${{ github.repository }}" \
-            --notes-file body.md
+          gh release edit "$TAG" --repo "$REPO" --notes-file body.md

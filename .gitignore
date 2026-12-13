@@ -147,3 +147,6 @@ requirements_dev.txt
 
 # VS Code
 .lprof/settings.json
+
+# Local audit reports
+audit/

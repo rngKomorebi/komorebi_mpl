@@ -15,7 +15,13 @@ import komorebi_mpl as kmpl
 
 kmpl.use("sci_pub")
 
-out_dir = "saved_figures"
+# Next to this script, wherever it is run from. Run line by line (VS Code
+# Interactive, Jupyter) there is no __file__: then the working directory.
+try:
+    here = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    here = os.getcwd()
+out_dir = os.path.join(here, "saved_figures")
 os.makedirs(out_dir, exist_ok=True)
 
 rng = np.random.default_rng(0)

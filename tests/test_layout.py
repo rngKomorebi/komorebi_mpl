@@ -6,6 +6,7 @@ axes end where a plain frame ends, and x10^n moves into the axis label.
 """
 
 import io
+import warnings
 
 import matplotlib
 
@@ -15,9 +16,14 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pytest  # noqa: E402
 from matplotlib.colors import LogNorm  # noqa: E402
+from matplotlib.ticker import EngFormatter  # noqa: E402
 
 import komorebi_mpl as kmpl  # noqa: E402
+from komorebi_mpl import layout as klayout  # noqa: E402
 from komorebi_mpl.layout import KomorebiLayout  # noqa: E402
+
+# The README promises ~8 pt between the corner tick labels; measured 8.6 pt
+MIN_CORNER_GAP_PT = 7.5
 
 STYLES = sorted(s for s in plt.style.available if s in kmpl._stylesheets)
 
@@ -69,6 +75,20 @@ def test_explicit_layout_wins():
     kmpl.use("sci_pub")
     fig = plt.figure(layout="constrained")
     assert not isinstance(fig.get_layout_engine(), KomorebiLayout)
+
+
+@pytest.mark.parametrize(
+    "kwargs", [{"layout": "none"}, {"constrained_layout": False}, {"tight_layout": False}]
+)
+def test_explicit_no_layout_wins(kwargs):
+    kmpl.use("sci_pub")
+    assert not isinstance(plt.figure(**kwargs).get_layout_engine(), KomorebiLayout)
+
+
+def test_use_closes_open_figures():
+    fig = plt.figure()
+    kmpl.use("sci_pub")
+    assert not plt.fignum_exists(fig.number)
 
 
 def test_plain_frame_identical_in_every_style():
@@ -137,12 +157,12 @@ def test_corner_tick_labels_do_not_touch(style):
     measures the ink. 15.5 is the tightest case: its "1" sits under "0.0".
     """
     gap = _corner_gap_pt(style, (15.5, 45.5), (0, 3), xticks=np.arange(15.5, 46, 5))
-    assert gap > 4
+    assert gap > MIN_CORNER_GAP_PT
 
 
 def test_corner_clears_a_log_x_axis():
     gap = _corner_gap_pt("sci_pub", (1, 1e4), (0, 3), xscale="log")
-    assert gap > 4
+    assert gap > MIN_CORNER_GAP_PT
 
 
 @pytest.mark.parametrize("style", STYLES)
@@ -165,6 +185,10 @@ def test_colorbar_group_ends_at_plain_frame(style):
     # colorbar spans the full frame height
     c = _frame_in(cax)
     assert c[1] == pytest.approx(frame[1]) and c[3] == pytest.approx(frame[3])
+    # and sits 0.21 label-heights right of the frame (the designed gap, written
+    # out rather than read from the module so a changed constant fails here)
+    em_in = main.yaxis.label.get_size() / 72
+    assert c[0] - frame[2] == pytest.approx(0.21 * em_in, abs=1e-3)
 
 
 def test_twin_group_ends_at_plain_frame():
@@ -180,6 +204,85 @@ def test_twin_group_ends_at_plain_frame():
     r = _draw(fig)
     assert ax2.get_tightbbox(r).x1 / fig.dpi == pytest.approx(plain[2], abs=0.01)
     np.testing.assert_allclose(_frame_in(fig.axes[0])[[0, 1, 3]], plain[[0, 1, 3]])
+
+
+def test_twiny_group_ends_at_plain_frame_top():
+    plain = _plain_frame("sci_pub")
+    kmpl.use("sci_pub")
+    plt.figure()
+    plt.plot([0, 1], [0, 2])
+    plt.xlabel("Bottom (s)")
+    plt.ylabel("y (-)")
+    ax2 = plt.twiny()
+    ax2.set_xlabel("Top (Hz)")
+    fig = plt.gcf()
+    r = _draw(fig)
+    assert ax2.get_tightbbox(r).y1 / fig.dpi == pytest.approx(plain[3], abs=0.01)
+    np.testing.assert_allclose(_frame_in(fig.axes[0])[[0, 1, 2]], plain[[0, 1, 2]])
+
+
+def test_horizontal_colorbar_gets_constrained_layout():
+    """Only right-hand colorbars are placed by the fixed frame."""
+    kmpl.use("sci_pub")
+    plt.figure()
+    plt.imshow(np.arange(12.0).reshape(3, 4))
+    plt.xlabel("x (-)")
+    plt.colorbar(orientation="horizontal", label="z (-)")
+    fig = plt.gcf()
+    r = _draw(fig)
+    main, cax = fig.axes
+    assert cax.get_tightbbox(r).y1 <= main.get_tightbbox(r).y0 + 1  # below, apart
+    assert cax.get_tightbbox(r).y0 >= 0
+
+
+def test_hand_placed_inset_keeps_the_fixed_frame():
+    plain = _plain_frame("sci_pub")
+    kmpl.use("sci_pub")
+    fig = plt.figure()
+    ax = fig.add_subplot()
+    ax.plot([0, 1], [0, 1])
+    ax.set_xlabel("x (-)")
+    ax.set_ylabel("y (-)")
+    inset = fig.add_axes([0.3, 0.6, 0.2, 0.2])
+    _draw(fig)
+    np.testing.assert_allclose(_frame_in(ax), plain, atol=1e-6)
+    assert inset.get_position().bounds == pytest.approx((0.3, 0.6, 0.2, 0.2))
+
+
+def test_one_axes_on_a_taller_grid_is_not_a_single_plot():
+    kmpl.use("sci_pub")
+    fig = plt.figure()
+    fig.add_subplot(2, 1, 1)
+    assert klayout._single_plot(fig) is None
+
+
+def test_too_small_canvas_warns_and_keeps_a_frame():
+    kmpl.use("sci_pub")
+    fig, ax = plt.subplots(figsize=(4, 3))
+    ax.imshow(np.arange(12.0).reshape(3, 4))
+    ax.set_xlabel("x (mm)")
+    ax.set_ylabel("y (mm)")
+    fig.colorbar(ax.images[0], label="I (a.u.)")
+    with pytest.warns(UserWarning, match="too small"):
+        _draw(fig)
+    _, _, w, h = ax.get_position().bounds
+    assert w > 0 and h > 0
+
+
+def test_tight_layout_is_skipped_not_a_crash():
+    """Plain matplotlib raises on tight_layout() once a colorbar exists."""
+    kmpl.use("sci_pub")
+    fig, ax = plt.subplots()
+    fig.colorbar(ax.imshow(np.arange(4.0).reshape(2, 2)))
+    with pytest.warns(UserWarning, match="tight_layout"):
+        fig.tight_layout()
+    assert isinstance(fig.get_layout_engine(), KomorebiLayout)
+    kmpl.use("sci_pub", layout=False)
+    fig, ax = plt.subplots()
+    with warnings.catch_warnings():
+        # by message: some pyparsing deprecations subclass UserWarning too
+        warnings.filterwarnings("error", message=".*(komorebi|layout has changed)")
+        fig.tight_layout()  # untouched outside the engine
 
 
 @pytest.mark.parametrize(
@@ -202,6 +305,48 @@ def test_order_moves_into_label(label, data, expected):
     assert ax.yaxis.label.get_text() == expected
     offset = ax.yaxis.get_offset_text()
     assert not (offset.get_visible() and offset.get_text())
+
+
+def test_eng_formatter_keeps_its_prefix_alone():
+    """EngFormatter ticks already read "2 kHz": no x10^3 in the label too."""
+    kmpl.use("sci_pub")
+    plt.figure()
+    plt.plot([0, 1], [0, 10000])
+    plt.ylabel("Frequency")
+    ax = plt.gca()
+    ax.yaxis.set_major_formatter(EngFormatter(unit="Hz"))
+    _draw(ax.figure)
+    assert ax.yaxis.label.get_text() == "Frequency"
+    assert any("kHz" in t.get_text() for t in ax.yaxis.get_ticklabels())
+
+
+def test_offset_stays_visible_and_label_untouched():
+    """An additive offset cannot become a factor: leave matplotlib's display."""
+    kmpl.use("sci_pub")
+    plt.figure()
+    plt.plot([0, 1, 2], 1e9 + np.array([1e3, 2e3, 3e3]))
+    plt.ylabel("E (eV)")
+    ax = plt.gca()
+    ax.ticklabel_format(axis="y", useOffset=True)
+    _draw(ax.figure)
+    assert ax.yaxis.label.get_text() == "E (eV)"
+    offset = ax.yaxis.get_offset_text()
+    assert offset.get_visible() and "10^{9}" in offset.get_text()
+
+
+def test_hidden_offset_text_comes_back():
+    kmpl.use("sci_pub")
+    plt.figure()
+    (line,) = plt.plot([0, 1], [0, 2500])
+    plt.ylabel("Counts (-)")
+    ax = plt.gca()
+    _draw(ax.figure)
+    assert not ax.yaxis.get_offset_text().get_visible()
+    line.set_ydata([0, 2])
+    ax.relim()
+    ax.autoscale_view()
+    _draw(ax.figure)
+    assert ax.yaxis.get_offset_text().get_visible()
 
 
 def test_label_rewrite_is_idempotent_and_follows_data():
@@ -240,6 +385,22 @@ def test_grid_of_subplots_gets_constrained_layout():
     assert min(b.x0 for b in boxes) >= 0
     assert max(b.x1 for b in boxes) <= fig.bbox.width
     assert boxes[0].x1 <= boxes[1].x0  # panels do not overlap
+
+
+def test_grid_keeps_constrained_layout_after_an_rc_change():
+    """Changing rcParams later must not look like hand-set margins."""
+
+    def grid_positions(change_rc):
+        kmpl.use("sci_pub")
+        fig, axes = plt.subplots(1, 2)
+        for ax in axes:
+            ax.plot([0, 1], [0, 1])
+        if change_rc:
+            plt.rcParams["figure.subplot.left"] = 0.3
+        _draw(fig)
+        return [a.get_position().bounds for a in axes]
+
+    np.testing.assert_allclose(grid_positions(True), grid_positions(False))
 
 
 def test_grid_with_user_margins_is_left_alone():

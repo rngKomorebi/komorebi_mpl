@@ -1,3 +1,9 @@
 include src/komorebi_mpl/styles/*.mplstyle
 include CHANGELOG.md
 include LICENSE
+# setuptools_scm adds every git-tracked file to the sdist; the gallery and
+# example images alone are ~6 MB that no install needs. Tests stay in.
+prune docs
+prune examples
+prune .github
+exclude .gitignore .pre-commit-config.yaml requirements.txt

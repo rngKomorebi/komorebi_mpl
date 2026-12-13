@@ -113,9 +113,12 @@ boxplot.capprops.color: "#4A3020"
 boxplot.flierprops.color: "#4A3020"
 boxplot.flierprops.markeredgecolor: "#4A3020"
 
-# ── Text boxes — mirror the legend, so a text box and a legend match ────────
-patch.facecolor: "#E0D0B0"
-patch.edgecolor: "#A08060"
+# ── Patches — un-coloured shapes (axvspan, add_patch, box-plot boxes) take
+# the first cycle colour, as in stock matplotlib; edges and annotate arrows
+# the text colour. For a text box that matches the legend, pass
+# bbox=komorebi_mpl.text_box().
+patch.facecolor: C0
+patch.edgecolor: "#2C1810"
 
 # ── Colors ──────────────────────────────────────────────────────────────────
 # Earth tones: terracotta, rust, olive, bark, sandy gold, sage

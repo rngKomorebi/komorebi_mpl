@@ -5,7 +5,96 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.2]
+## [Unreleased]
+
+## [0.2.3] - 2026-12-13
+
+**This release changes how un-coloured shapes and `sci_print` render.**
+
+### Fixed
+
+- **Wrong numbers on axes with `EngFormatter` or an offset.** The layout
+  engine wrote `×10³` into the label of an `EngFormatter` axis whose ticks
+  already read `2 kHz` (values read 1000× too high), and with
+  `useOffset=True` it hid the `+10⁹` offset while writing only `×10³`. It now
+  rewrites only a plain `ScalarFormatter` with no offset and leaves the rest
+  to matplotlib.
+- **Invisible shapes.** `patch.facecolor` equalled the legend colour, so an
+  `axvspan`, `axhspan` or `add_patch` shape without a colour vanished (white on
+  white in `sci_print`). Un-coloured patches now take the first cycle colour,
+  as in stock matplotlib, and `patch.edgecolor` (edges, `annotate` arrows) is
+  the text colour.
+- **`sci_print` series were identical** for scatter, bar, hist and fill: the
+  cycle was all black, and only lines take linestyle and marker. The first
+  four colours are now black / mid / dark / light grey, and the six linestyles
+  no longer repeat (`-` and `--` appeared twice).
+- **`fig.tight_layout()` raised `RuntimeError`** on a figure with a colorbar.
+  On a figure with the komorebi engine it is now skipped with a warning.
+- **An inset made with `fig.add_axes` moved the frame**, sending the figure to
+  constrained layout. Hand-placed axes no longer count as a second plot.
+- **Small canvases gave negative axes sizes** (e.g. 4×3 in with a colorbar).
+  The engine now warns and falls back to constrained layout.
+- `plt.figure(constrained_layout=False)` / `tight_layout=False` now count as
+  an explicit layout choice, like `layout="none"`.
+- Grids kept their margins instead of getting constrained layout when
+  rcParams changed after the figure was created.
+- `plt.style.reload_library()` dropped the bundled styles; `apply()` / `use()`
+  register them again.
+- `use(name, layout=False)` and `use("default")` restore the inline-preview
+  cropping that `use()` switched off.
+- **night_wave helpers.**
+  - `make_scatter_glow` glowed in every cycle colour instead of the dot's
+    own, shifted the next series' colour, ignored `cmap` / `norm` / marker,
+    and crashed after a `fill_between`.
+  - `make_lines_glow` shifted the colour cycle, glowed its own glow when
+    called twice, and stretched the limits around `axvline`.
+  - `add_gradient_fill` crashed on NaN, masked or empty lines, drew a
+    self-crossing fill for decreasing x, filled under error-bar caps, and
+    stacked a second fill when called twice.
+  - All three gradient helpers switched autoscaling off for good, clipping
+    later plots.
+  - The bar and hist gradients flipped under `image.origin: lower`;
+    `add_hist_gradient` failed on several datasets.
+- Two version pins in this file pointed at `0.1.1`, which was never published
+  to PyPI.
+
+### Added
+
+- `komorebi_mpl.text_box()`: a `bbox` dict that draws a text box like the
+  legend frame (`ax.text(..., bbox=kmpl.text_box())`). Text boxes no longer
+  take their colours from `patch.*`.
+- `apply_default(name, layout=False)` sets a package default without
+  attaching the layout engine to every figure.
+- `komorebi_mpl.styles` is a real package, so
+  `plt.style.use("komorebi_mpl.styles.sci_pure")` works without registration.
+- Tests for every fix above, for the night_wave helpers, and for behaviour
+  that a run of deliberately broken copies of the code showed the suite did
+  not catch (twiny, horizontal colorbars, `reset`, the colorbar gap, the
+  documented margins). The corner tick-label gap must now stay above 7.5 pt
+  (was 4 pt). CI also runs on the matplotlib 3.9.0 floor.
+
+### Changed
+
+- Colour-vision claims in `daplis` and `minimal` corrected: in simulation
+  some cycle pairs merge for colour-blind viewers. The sheets now say which.
+- Release workflow:
+  - The tag reaches shell scripts only through an environment variable.
+  - Jobs default to read-only permissions, and checkouts don't keep the
+    token.
+  - The PyPI upload actions are pinned to commit SHAs.
+  - Only canonical PEP 440 tags pass the version gate.
+  - A re-run skips files already on PyPI.
+  - Text written in the release body on the web UI is kept, with the notes
+    added below it.
+- `ruff` is pinned to `0.16.x`; pre-commit runs ruff instead of isort.
+- The sdist no longer ships `docs/` and `examples/` (about 6 MB of images).
+- `pytest` finds the package in `src/` without an install.
+- **Images regenerated**: the README gallery (box plots in every style, and
+  the `sci_print` series) and the two night_wave examples the helper fixes
+  change (`night_wave_hist+grad.png`, `night_wave_scatter.png`). The other
+  example images and the saving example's output came out identical.
+
+## [0.2.2] - 2026-12-12
 
 ### Changed
 
@@ -41,10 +130,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Images regenerated**: the README gallery, `examples/figures/` and the
   saving example's output.
 
-## [0.2.0]
+## [0.2.0] - 2026-12-11
 
 **This release changes how existing styles render.** Text size, font and
-margins change in every style. Pin `0.1.1` if you need the previous look.
+margins change in every style. Pin `0.1.0` if you need the previous look
+(0.1.1 was never published).
 
 ### Changed
 
@@ -90,9 +180,11 @@ margins change in every style. Pin `0.1.1` if you need the previous look.
 
 - **Python 3.9 support.** `requires-python` is now `>=3.10`. Python 3.9 reached
   end of life in October 2025, and GitHub's Ubuntu runners no longer provide
-  it. Pin `0.1.1` on Python 3.9.
+  it. Pin `0.1.0` on Python 3.9.
 
 ## [0.1.1]
+
+*Never published to PyPI; these changes first shipped in 0.2.0.*
 
 **This release changes how existing styles render.** Axis labels, tick labels
 and legends are larger in every style. Pin `0.1.0` if you need the previous

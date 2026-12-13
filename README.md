@@ -57,13 +57,18 @@ komorebi_mpl.apply_default("dapkel")   # no-op if the user already called use()
 This is how [dapkel](https://github.com/rngKomorebi/dapkel) and
 [daplis](https://github.com/rngKomorebi/daplis) pick up their house styles.
 
+`apply_default()` also attaches the layout engine (below) to every figure
+created afterwards, for the whole session, including figures the user later
+styles with plain `plt.style.use`. Pass `layout=False` to set only the style.
+
 | function | what it does |
 |---|---|
 | `use(name, layout=True)` | apply a style, close open figures, lock it as the user's choice, attach the layout engine to new figures, return `pyplot` |
 | `apply(name, layout=True)` | apply a style (and the layout engine) without touching open figures |
-| `apply_default(name)` | apply a package default; a no-op once `use()` has been called |
+| `apply_default(name, layout=True)` | apply a package default; a no-op once `use()` has been called |
 | `unlock()` | clear the lock so `apply_default()` can take effect again |
 | `style_path(name)` | on-disk path of a bundled sheet |
+| `text_box(boxstyle)` | a `bbox=` dict for a text box that looks like the legend |
 
 ### Aligned figures with a plain `savefig`
 
@@ -92,24 +97,35 @@ draw and `savefig`:
 
 - **×10^n goes into the axis label.** `"Counts (-)"` becomes `"Counts (×10³)"`
   and `"Δt (ps)"` becomes `"Δt (×10³ ps)"`, instead of a "×10³" at the end of
-  the axis. Write labels as `"Name (unit)"` for this to read well.
+  the axis. Write labels as `"Name (unit)"` for this to read well. An
+  `EngFormatter` axis (ticks like `2 kHz`) and an axis with an additive offset
+  (`+10⁹`) are left as matplotlib draws them. After a draw,
+  `ax.get_ylabel()` returns the rewritten label.
 - **Colorbars and twin axes stay inside the outer box.** The frame shrinks, so
   the outermost label of a right-hand `colorbar()` or `twinx()` axis ends where
   a plain frame ends. A figure with a colorbar lines up with a plain one.
 - **No text is cut off.** Anything that would still leave the canvas pushes
   the frame in.
 
-The fixed frame applies to single-plot figures (insets inside the frame are
-fine). Grids from `plt.subplots(1, 2)` and plots with a horizontal colorbar
-get matplotlib's constrained layout from the same engine, so their labels stay
-on the canvas without any call; they don't share the fixed frame. Hand-placed
-axes (`fig.add_axes`) are never moved. `fig.subplots_adjust(...)` redefines the
-outer box, and on a grid it switches the automatic placement off. A title or
-`suptitle` pushes the frame down rather than leaving the canvas. Don't use
-`tight_layout()` or `bbox_inches="tight"`: both undo the fixed frame. Use `kmpl.use(name, layout=False)` to turn the engine off;
-`plt.style.use(name)` applies the style alone, without it. In VS Code or
-Jupyter, `use()` also switches the inline preview to the uncropped canvas, so
-it matches the saved file.
+The fixed frame applies to single-plot figures. Insets inside the frame are
+fine, whether made with `ax.inset_axes` or `fig.add_axes`: hand-placed axes
+are never moved and don't count as a second plot. Grids from
+`plt.subplots(1, 2)` and plots with a horizontal colorbar get matplotlib's
+constrained layout from the same engine, so their labels stay on the canvas
+without any call; they don't share the fixed frame. `fig.subplots_adjust(...)`
+redefines the outer box, and on a grid it switches the automatic placement
+off. A title or `suptitle` pushes the frame down rather than leaving the
+canvas. The styles are sized for a 16×10 in canvas; on one too small for the
+40 pt text, the engine warns and falls back to constrained layout.
+
+Don't use `bbox_inches="tight"`: it crops the canvas and undoes the fixed
+frame. `fig.tight_layout()` is skipped with a warning on figures with the
+engine; pass `layout="tight"` to `plt.figure()` / `plt.subplots()` if you want
+tight layout for one figure. Use `kmpl.use(name, layout=False)` to turn the
+engine off; `plt.style.use(name)` applies the style alone, unless a package
+already attached the engine with `apply_default()`. In VS Code or Jupyter,
+`use()` also switches the inline preview to the uncropped canvas, so it
+matches the saved file; `use(name, layout=False)` switches it back.
 
 Text is sized for a figure placed at half text width
 (`0.495\linewidth`, A4, 2.5 cm margins), where it prints like 10 pt body text.
@@ -155,9 +171,11 @@ also survives black-and-white reproduction.
 <details>
 <summary><b>sci_print</b> — greyscale only</summary>
 
-Every series is black. They are told apart by linestyle alone *or* by marker
-alone, so nothing is lost when the journal prints in greyscale. Legends and
-text boxes are white with a black border, for minimum ink.
+Black, white and grey only. Lines are told apart by linestyle alone *or* by
+marker alone, so nothing is lost when the journal prints in greyscale.
+Scatter, bars, histograms and fills take only the colour, so the first four
+series get four grey levels; from the fifth on, add hatching. Legends (and
+`kmpl.text_box()` text boxes) are white with a black border, for minimum ink.
 
 <img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_print.png" width="800">
 </details>
@@ -215,8 +233,12 @@ with helper functions: `komorebi_mpl.functions.night_wave_func` adds glow to
 lines and scatter points, and gradient fills under lines, bars and histograms.
 
 ```python
+import numpy as np
 import komorebi_mpl as kmpl
 from komorebi_mpl.functions import night_wave_func
+
+x = np.linspace(0, 10, 200)
+y = np.sin(x)
 
 plt = kmpl.use("night_wave")
 fig, ax = plt.subplots()
@@ -238,11 +260,13 @@ Glow and gradient, applied to lines, bars, histograms and scatter:
 </details>
 
 <details>
-<summary><b>daplis</b> — colorblind-accessible, outward ticks</summary>
+<summary><b>daplis</b> — publication house style, outward ticks</summary>
 
 The eight-colour cycle maps onto recurring roles in the daplis plots:
 rebeccapurple for primary data, darkorange for fits, teal for single-pixel
-histograms, salmon for the full sensor, and so on.
+histograms, salmon for the full sensor, and so on. Most pairs stay apart for
+colour-blind viewers, but rebeccapurple and darkslateblue merge for red/green
+colour blindness, so don't rely on colour alone for those two.
 
 <img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/daplis.png" width="800">
 </details>
@@ -275,8 +299,8 @@ histograms, salmon for the full sensor, and so on.
 ## Style structure
 
 Every sheet declares the **same 74 parameters in the same section order** —
-Fonts, Figure, Axes, Ticks, Grid, Legend, Lines & markers, Box plots, Text
-boxes, Colors. Only the values differ. That makes styles diffable against each
+Fonts, Figure, Axes, Ticks, Grid, Legend, Lines & markers, Box plots,
+Patches, Colors. Only the values differ. That makes styles diffable against each
 other, and it means switching styles never leaves a parameter sitting at a
 matplotlib default that some other style happened to set.
 
@@ -300,10 +324,10 @@ Three conventions are worth knowing:
   Don't use `tight_layout()` or `bbox_inches="tight"`: both move the frame.
   Numbers switch to `10^n` notation from 10³ / 10⁻³ on, with no offsets
   (`axes.formatter.*`).
-- **Text boxes mirror the legend.** `patch.facecolor` / `patch.edgecolor` are
-  set to the same values as `legend.facecolor` / `legend.edgecolor`, so a text
-  box and a legend are visually the same object. `patch.*` also colours box
-  plots drawn with `patch_artist=True`.
+- **Shapes stay visible.** A patch given no colour (`axvspan`, `axhspan`,
+  `add_patch`, box plots drawn with `patch_artist=True`) takes the first cycle
+  colour, as in stock matplotlib (`patch.facecolor: C0`), and its edge and any
+  `annotate` arrow take the text colour (`patch.edgecolor`).
 - **Box plots use the style's ink.** Matplotlib defaults
   `boxplot.boxprops.color`, `.whiskerprops.color`, `.capprops.color` and
   `.flierprops.*` to literal `black`, which disappears on a dark background, so
@@ -312,13 +336,23 @@ Three conventions are worth knowing:
 
 ### Text boxes and annotations
 
-`ax.text(...)` and `ax.annotate(...)` pick up the style automatically as long as
-you don't pass explicit colours — give the `bbox` only a shape:
+`ax.text(...)` and `ax.annotate(...)` pick up the text colour automatically.
+For a text box that looks like the legend frame (same face, border and
+transparency), pass `bbox=kmpl.text_box()`; it takes any box style and
+overrides:
 
 ```python
 ax.text(0.02, 0.97, "Annotation", transform=ax.transAxes, va="top",
-        bbox=dict(boxstyle="round,pad=0.4"))   # colours come from patch.*
+        bbox=kmpl.text_box())                    # like the legend
+ax.text(0.5, 0.5, "Note", bbox=kmpl.text_box("square,pad=0.3"))
 ```
+
+A bare `bbox=dict(boxstyle="round")` is a patch like any other, so it is
+filled with the first cycle colour.
+
+If you build a `matplotlib.figure.Figure()` directly instead of through
+`pyplot`, pass `frameon=True`: the sheets set `figure.frameon: False`, which
+pyplot ignores but a bare `Figure` honours, leaving the margins transparent.
 
 ### Where matplotlib ignores the style
 
@@ -341,8 +375,8 @@ rcParam behind it, so they have to be passed by hand:
   from matplotlib.offsetbox import AnchoredText
 
   at = AnchoredText("text", loc="upper right", frameon=True)
-  at.patch.set_facecolor(mpl.rcParams["patch.facecolor"])
-  at.patch.set_edgecolor(mpl.rcParams["patch.edgecolor"])
+  at.patch.set_facecolor(mpl.rcParams["legend.facecolor"])
+  at.patch.set_edgecolor(mpl.rcParams["legend.edgecolor"])
   ax.add_artist(at)
   ```
 
@@ -353,13 +387,13 @@ and change the values, keeping every parameter and the section order intact —
 the test suite enforces this:
 
 ```
-pip install pytest
-pytest tests/
+pip install -e ".[dev]"
+pytest
 ```
 
 The tests check that all sheets share one parameter set in one order, apply
-without matplotlib warnings, keep text boxes and legends in agreement, and draw
-nothing that vanishes into its own background.
+without matplotlib warnings, draw text boxes like the legend, and draw nothing
+that vanishes into its own background — shapes given no colour included.
 
 ## Acknowledgment
 

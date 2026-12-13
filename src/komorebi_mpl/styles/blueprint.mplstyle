@@ -113,13 +113,18 @@ boxplot.capprops.color: "#B8D4EA"
 boxplot.flierprops.color: "#B8D4EA"
 boxplot.flierprops.markeredgecolor: "#B8D4EA"
 
-# ── Text boxes — mirror the legend, so a text box and a legend match ────────
-patch.facecolor: "#142848"
-patch.edgecolor: "#3A6186"
+# ── Patches — un-coloured shapes (axvspan, add_patch, box-plot boxes) take
+# the first cycle colour, as in stock matplotlib; edges and annotate arrows
+# the text colour. For a text box that matches the legend, pass
+# bbox=komorebi_mpl.text_box().
+patch.facecolor: C0
+patch.edgecolor: "#E8F1FA"
 
 # ── Colors ──────────────────────────────────────────────────────────────────
 # Ice-blue to white palette — all legible on deep navy
 axes.prop_cycle: cycler('color', ['F0F4F8', '7EC8E3', 'A3D9FF', '4FA3C5', 'C8E6F5', '60B0D4'])
+# Blues' dark end (#08306B) is nearly the navy axes colour: set vmax above
+# the data where the highest values must stay visible.
 image.cmap: Blues
 # Light text on dark background
 text.color: "#E8F1FA"

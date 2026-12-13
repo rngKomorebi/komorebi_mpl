@@ -27,7 +27,13 @@ import sys
 
 DEFAULT_CHANGELOG = pathlib.Path(__file__).resolve().parents[1] / "CHANGELOG.md"
 
-_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+([abrc.].*)?$")
+# Canonical PEP 440 public versions only (0.3.0, 0.3.0rc1, 0.3.0.post1,
+# 0.3.0.dev2). setuptools_scm normalises other spellings ("0.3.0.rc1" ->
+# "0.3.0rc1"), and the publish workflow then finds the built version does not
+# match the tag. The same pattern guards the tag in publish.yml.
+_VERSION = re.compile(
+    r"^[0-9]+\.[0-9]+\.[0-9]+((a|b|rc)[0-9]+)?(\.post[0-9]+)?(\.dev[0-9]+)?$"
+)
 _HEADING = re.compile(r"^##\s+\[(?P<version>[^\]]+)\]")
 _UNRELEASED_LINK = re.compile(
     r"^\[Unreleased\]:\s+(?P<base>\S+)/compare/(?P<prev>\S+)\.\.\.HEAD\s*$",
@@ -142,9 +148,10 @@ def main() -> None:
     version = args.version.lstrip("vV")
     if not _VERSION.fullmatch(version):
         sys.exit(
-            f"'{args.version}' is not a MAJOR.MINOR.PATCH version. The publish "
-            "workflow matches tag 'vX.Y.Z' against the heading, so anything "
-            "else can never be released."
+            f"'{args.version}' is not a canonical MAJOR.MINOR.PATCH version "
+            "(optionally with a1 / b1 / rc1, .post1, .dev1 appended). The "
+            "publish workflow matches tag 'vX.Y.Z' against the heading, so "
+            "anything else can never be released."
         )
 
     date = args.date or datetime.date.today().isoformat()

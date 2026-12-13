@@ -4,8 +4,9 @@ These lock in the invariants the styles are built on:
 
 * every sheet declares the same parameters in the same order;
 * every sheet is accepted by matplotlib without warnings;
-* text boxes and legends share their colours;
-* nothing is drawn in a colour that vanishes into its own background.
+* ``komorebi_mpl.text_box()`` draws a text box like the legend;
+* nothing is drawn in a colour that vanishes into its own background,
+  including shapes given no colour (``axvspan``, ``add_patch``).
 """
 
 import glob
@@ -59,12 +60,18 @@ def _contrast(a, b):
     return abs(_luminance(a) - _luminance(b))
 
 
+def _reset():
+    """Matplotlib's defaults, and the layout engine detached again."""
+    komorebi_mpl.apply("default")
+    plt.close("all")
+
+
 @pytest.fixture(params=STYLE_NAMES)
 def style(request):
     """Apply one style, then restore matplotlib's defaults afterwards."""
     komorebi_mpl.apply(request.param)
     yield request.param
-    mpl.rcdefaults()
+    _reset()
 
 
 def test_sheets_exist():
@@ -103,37 +110,58 @@ def test_applies_without_warnings(name):
     with warnings.catch_warnings():
         warnings.simplefilter("error", UserWarning)
         komorebi_mpl.apply(name)
-    mpl.rcdefaults()
+    _reset()
 
 
 def test_text_box_matches_legend(style):
-    """patch.* must equal legend.* so a text box and a legend look alike."""
+    """bbox=text_box() draws a text box exactly like the legend frame."""
     fig, ax = plt.subplots()
     ax.plot([0, 1], [0, 1], label="a")
     legend = ax.legend()
-    text = ax.text(0.5, 0.5, "x", bbox=dict(boxstyle="round,pad=0.4"))
+    text = ax.text(0.5, 0.5, "x", bbox=komorebi_mpl.text_box())
     fig.canvas.draw()
 
-    box = text.get_bbox_patch()
+    box, frame = text.get_bbox_patch(), legend.get_frame()
     to_hex = mpl.colors.to_hex
-    assert to_hex(box.get_facecolor()) == to_hex(legend.get_frame().get_facecolor())
-    assert to_hex(box.get_edgecolor()) == to_hex(legend.get_frame().get_edgecolor())
-    plt.close(fig)
+    for get in ("get_facecolor", "get_edgecolor"):
+        assert to_hex(getattr(box, get)(), keep_alpha=True) == to_hex(
+            getattr(frame, get)(), keep_alpha=True
+        ), f"{style}: text box {get} differs from the legend's"
 
 
-def test_text_is_readable_on_its_own_box(style):
-    """Guards the bug where patch.facecolor fell back to the first cycle color."""
+def test_text_box_accepts_overrides():
+    box = komorebi_mpl.text_box("square,pad=0.2", facecolor="red")
+    assert box["boxstyle"] == "square,pad=0.2"
+    assert box["facecolor"] == "red"
+
+
+def test_text_is_readable_on_a_text_box(style):
     assert (
-        _contrast(mpl.rcParams["text.color"], mpl.rcParams["patch.facecolor"])
+        _contrast(mpl.rcParams["text.color"], mpl.rcParams["legend.facecolor"])
         > MIN_CONTRAST
-    ), f"{style}: text.color is illegible on patch.facecolor"
+    ), f"{style}: text.color is illegible on legend.facecolor"
 
 
-def test_box_border_is_visible(style):
-    assert (
-        _contrast(mpl.rcParams["patch.facecolor"], mpl.rcParams["patch.edgecolor"])
-        > MIN_CONTRAST
-    ), f"{style}: patch.edgecolor disappears into patch.facecolor"
+def test_uncoloured_patches_are_visible(style):
+    """Shapes given no colour (axvspan, add_patch) must stay visible.
+
+    The sheets once set patch.facecolor to the legend colour, which made these
+    shapes invisible (white on white in sci_print).
+    """
+    fig, ax = plt.subplots()
+    span = ax.axvspan(0.2, 0.4)
+    rect = ax.add_patch(mpl.patches.Rectangle((0.5, 0.5), 0.2, 0.2))
+    background = ax.get_facecolor()
+    for patch in (span, rect):
+        assert _contrast(patch.get_facecolor(), background) > MIN_CONTRAST, style
+
+
+def test_annotation_arrows_are_visible(style):
+    fig, ax = plt.subplots()
+    note = ax.annotate("x", (0.5, 0.5), (0.1, 0.1), arrowprops=dict(arrowstyle="->"))
+    fig.canvas.draw()
+    arrow = note.arrow_patch.get_edgecolor()
+    assert _contrast(arrow, ax.get_facecolor()) > MIN_CONTRAST, style
 
 
 def test_boxplot_artists_are_visible(style):
@@ -171,7 +199,7 @@ def test_use_locks_out_package_defaults():
         assert mpl.colors.to_hex(mpl.rcParams["axes.facecolor"]) == "#221d2f"
     finally:
         komorebi_mpl.unlock()
-        mpl.rcdefaults()
+        _reset()
 
 
 def test_apply_default_works_when_unlocked():
@@ -181,4 +209,73 @@ def test_apply_default_works_when_unlocked():
         assert mpl.colors.to_hex(mpl.rcParams["axes.facecolor"]) == "#221d2f"
     finally:
         komorebi_mpl.unlock()
-        mpl.rcdefaults()
+        _reset()
+
+
+def test_apply_default_can_leave_the_layout_engine_off():
+    from komorebi_mpl.layout import KomorebiLayout
+
+    komorebi_mpl.unlock()
+    try:
+        komorebi_mpl.apply_default("dapkel", layout=False)
+        assert plt.figure().get_layout_engine() is None
+        komorebi_mpl.apply_default("dapkel")
+        assert isinstance(plt.figure().get_layout_engine(), KomorebiLayout)
+    finally:
+        komorebi_mpl.unlock()
+        _reset()
+
+
+def test_reset_replaces_and_no_reset_layers():
+    """reset=True starts from matplotlib's defaults; reset=False keeps the rest.
+
+    axes.xmargin is not declared by any sheet, so only the reset touches it.
+    """
+    try:
+        mpl.rcParams["axes.xmargin"] = 0.3
+        komorebi_mpl.apply("sci_pub", reset=False)
+        assert mpl.rcParams["axes.xmargin"] == 0.3
+        komorebi_mpl.apply("sci_pub")
+        assert mpl.rcParams["axes.xmargin"] == mpl.rcParamsDefault["axes.xmargin"]
+    finally:
+        _reset()
+
+
+def test_styles_survive_reload_library():
+    """plt.style.reload_library() drops injected styles; apply() re-adds them."""
+    try:
+        plt.style.reload_library()
+        komorebi_mpl.apply("sci_pure")
+        assert "sci_pure" in plt.style.available
+        assert mpl.colors.to_hex(mpl.rcParams["legend.facecolor"]) == "#e1e1e1"
+    finally:
+        _reset()
+
+
+def test_documented_frame_margins():
+    """The README quotes these margins; every sheet must keep them."""
+    for name in STYLE_NAMES:
+        params = komorebi_mpl._stylesheets[name]
+        margins = [params[f"figure.subplot.{k}"] for k in ("left", "right", "bottom", "top")]
+        assert margins == [0.176, 0.963, 0.205, 0.972], name
+
+
+def test_sci_print_series_differ_beyond_lines():
+    """Scatter/bar/hist take only the colour: the first four must differ.
+
+    For lines, linestyle alone and marker alone must each be unique.
+    """
+    cycle = komorebi_mpl._stylesheets["sci_print"]["axes.prop_cycle"].by_key()
+    assert len({mpl.colors.to_hex(c) for c in cycle["color"][:4]}) == 4
+    linestyles = [str(ls) for ls in cycle["linestyle"]]
+    assert len(set(linestyles)) == len(linestyles)
+    assert len(set(cycle["marker"])) == len(cycle["marker"])
+    try:
+        komorebi_mpl.apply("sci_print")
+        fig, ax = plt.subplots()
+        faces = {
+            mpl.colors.to_hex(ax.scatter([0], [k]).get_facecolor()[0]) for k in range(4)
+        }
+        assert len(faces) == 4
+    finally:
+        _reset()

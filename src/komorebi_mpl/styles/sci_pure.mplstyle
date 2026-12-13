@@ -111,8 +111,11 @@ boxplot.capprops.color: "black"
 boxplot.flierprops.color: "black"
 boxplot.flierprops.markeredgecolor: "black"
 
-# ── Text boxes — mirror the legend, so a text box and a legend match ────────
-patch.facecolor: "#E1E1E1"
+# ── Patches — un-coloured shapes (axvspan, add_patch, box-plot boxes) take
+# the first cycle colour, as in stock matplotlib; edges and annotate arrows
+# the text colour. For a text box that matches the legend, pass
+# bbox=komorebi_mpl.text_box().
+patch.facecolor: C0
 patch.edgecolor: "black"
 
 # ── Colors ──────────────────────────────────────────────────────────────────
