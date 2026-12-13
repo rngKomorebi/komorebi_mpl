@@ -35,9 +35,14 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=7",
-    "ruff>=0.6",
+    # Pinned to a minor series: a ruff release with new stable rules would
+    # otherwise fail CI - and block publishing - on unchanged code. Bump it
+    # together with the rev in .pre-commit-config.yaml.
+    "ruff>=0.16.1,<0.17",
     "build>=1.2",
     "twine>=5",
+    # The build backend's floor, for `python -m build --no-isolation`
+    "setuptools>=77",
 ]
 
 [project.urls]
@@ -53,7 +58,9 @@ where = ["src"]
 namespaces = false
 
 [tool.setuptools.package-data]
-komorebi_mpl = ["styles/*.mplstyle"]
+# styles/ is a real package (it has an __init__.py), so the sheets are its
+# package data rather than loose data setuptools warns about
+"komorebi_mpl.styles" = ["*.mplstyle"]
 
 [tool.setuptools_scm]
 # The version comes from the git tag. Only match well-formed release tags
@@ -65,6 +72,8 @@ git_describe_command = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Test the source tree, installed or not
+pythonpath = ["src"]
 
 [tool.ruff]
 line-length = 88

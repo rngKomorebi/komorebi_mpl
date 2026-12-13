@@ -10,9 +10,12 @@ concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   test:
-    name: pytest (${{ matrix.os }}, py${{ matrix.python-version }})
+    name: pytest (${{ matrix.os }}, py${{ matrix.python-version }}, mpl ${{ matrix.matplotlib }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -21,6 +24,14 @@ jobs:
         # Every version the package claims support for in pyproject.toml.
         # Keep these two lists in step when you add or drop a version.
         python-version: ["3.10", "3.11", "3.12", "3.13"]
+        matplotlib: ["latest"]
+        include:
+          # One extra job on the matplotlib floor pyproject.toml declares.
+          # (A differing value for an existing key makes include add a job
+          # rather than modify one.)
+          - os: ubuntu-latest
+            python-version: "3.10"
+            matplotlib: "3.9.0"
 
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +40,7 @@ jobs:
           # shallow checkout fetches none of them - the build then falls back
           # to a bare "0.1.devN" instead of the real version.
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -37,6 +49,12 @@ jobs:
 
       - name: Install the package with test extras
         run: python -m pip install --upgrade pip && python -m pip install -e ".[dev]"
+
+      - name: Pin matplotlib to the declared floor
+        if: matrix.matplotlib != 'latest'
+        env:
+          MPL: ${{ matrix.matplotlib }}
+        run: python -m pip install "matplotlib==$MPL"
 
       - name: Lint
         run: python -m ruff check .

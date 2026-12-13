@@ -114,13 +114,18 @@ boxplot.capprops.color: "#F2F2F2"
 boxplot.flierprops.color: "#F2F2F2"
 boxplot.flierprops.markeredgecolor: "#F2F2F2"
 
-# ── Text boxes — mirror the legend, so a text box and a legend match ────────
-patch.facecolor: "#382C47"
-patch.edgecolor: "#5E5278"
+# ── Patches — un-coloured shapes (axvspan, add_patch, box-plot boxes) take
+# the first cycle colour, as in stock matplotlib; edges and annotate arrows
+# the text colour. For a text box that matches the legend, pass
+# bbox=komorebi_mpl.text_box().
+patch.facecolor: C0
+patch.edgecolor: "#FFFFFF"
 
 # ── Colors ──────────────────────────────────────────────────────────────────
 # Neon palette (see header)
 axes.prop_cycle: cycler('color', ['EB67F5', '88F7E2', '44D492', 'F5EB67', 'FFA15C', 'FA233E'])
+# plasma's low end (#0D0887) is nearly the axes colour: set vmin below the
+# data where the lowest values must stay visible.
 image.cmap: plasma
 # Near-white text on the dark background
 text.color: "#FFFFFF"

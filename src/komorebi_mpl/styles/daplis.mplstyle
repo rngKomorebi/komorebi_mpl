@@ -1,6 +1,9 @@
 # daplis — house style for the LinoSPAD2 analysis package.
 #
-# Colors are chosen for colorblindness accessibility and publication quality.
+# Colors are chosen for publication quality. Colour-vision note: in simulation
+# two pairs come close - rebeccapurple vs darkslateblue for red/green-blind
+# (protan, deutan) viewers, darkorange vs salmon for blue/yellow-blind
+# (tritan) viewers - so don't let colour alone tell those series apart.
 # The 8-color cycle maps onto the recurring roles in the daplis plots:
 #   0: rebeccapurple  (#663399) - primary data / histograms
 #   1: darkorange     (#FF8C00) - fits / overlaid curves
@@ -115,12 +118,15 @@ boxplot.capprops.color: "black"
 boxplot.flierprops.color: "black"
 boxplot.flierprops.markeredgecolor: "black"
 
-# ── Text boxes — mirror the legend, so a text box and a legend match ────────
-patch.facecolor: "#F0ECF8"
-patch.edgecolor: "#663399"
+# ── Patches — un-coloured shapes (axvspan, add_patch, box-plot boxes) take
+# the first cycle colour, as in stock matplotlib; edges and annotate arrows
+# the text colour. For a text box that matches the legend, pass
+# bbox=komorebi_mpl.text_box().
+patch.facecolor: C0
+patch.edgecolor: "black"
 
 # ── Colors ──────────────────────────────────────────────────────────────────
-# Colorblind-accessible 8-color cycle (roles listed in the header)
+# 8-color cycle (roles and the colour-vision note are in the header)
 axes.prop_cycle: cycler('color', ['663399', 'FF8C00', '008080', 'FA8072', '483D8B', 'CD5C5C', '8B0000', '000000'])
 image.cmap: viridis
 # Black text

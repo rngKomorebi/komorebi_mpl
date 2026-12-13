@@ -1,9 +1,11 @@
-# sci_print — black-and-white only, for greyscale journal figures.
-# All series distinguished by linestyle + marker, so figures survive
-# greyscale printing without any colour information.
+# sci_print — black, white and grey only, for greyscale journal figures.
+# Lines differ by linestyle and by marker, each unique in the cycle; filled
+# artists (scatter, bars, histograms, fills) by four grey levels, so figures
+# survive greyscale printing without any colour information.
 #
-# Text boxes and legends are white with a black border: minimum ink, maximum
-# contrast, and identical in print and on screen.
+# Legends (and text boxes drawn with bbox=komorebi_mpl.text_box()) are white
+# with a black border: minimum ink, maximum contrast, and identical in print
+# and on screen.
 #
 # Every komorebi_mpl style declares the same parameters in the same section
 # order; only the values differ.
@@ -107,14 +109,21 @@ boxplot.capprops.color: "black"
 boxplot.flierprops.color: "black"
 boxplot.flierprops.markeredgecolor: "black"
 
-# ── Text boxes — mirror the legend, so a text box and a legend match ────────
-patch.facecolor: "#FFFFFF"
+# ── Patches — un-coloured shapes (axvspan, add_patch, box-plot boxes) take
+# the first cycle colour, as in stock matplotlib; edges and annotate arrows
+# the text colour. For a text box that matches the legend, pass
+# bbox=komorebi_mpl.text_box().
+patch.facecolor: C0
 patch.edgecolor: "black"
 
 # ── Colors ──────────────────────────────────────────────────────────────────
-# Greyscale color + distinct linestyle + marker cycle.
-# Every series is uniquely identifiable by linestyle alone OR marker alone.
-axes.prop_cycle: (cycler('color', ['000000', '000000', '000000', '000000', '000000', '000000']) + cycler('linestyle', ['-', '--', '-', '-.', '--', ':']) + cycler('marker', ['o', 's', 'D', '^', 'x', 'v']))
+# Every line is identifiable by its linestyle alone OR its marker alone: six
+# of each, none repeated. Scatter, bar, hist and fill take only the colour, so
+# the first four series get four distinct grey levels (black, mid, dark,
+# light); from the fifth on the greys repeat - add hatching there.
+axes.prop_cycle: (cycler('color', ['000000', '808080', '404040', 'B0B0B0', '000000', '808080']) + cycler('linestyle', ['-', '--', ':', '-.', (0, (3, 1, 1, 1, 1, 1)), (0, (1, 4))]) + cycler('marker', ['o', 's', 'D', '^', 'x', 'v']))
+# Greys starts at white, the axes colour: values at the low end vanish (e.g.
+# scatter points coloured by c=). Set vmin below the data where that matters.
 image.cmap: Greys
 # Black text
 text.color: "black"

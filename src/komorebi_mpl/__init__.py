@@ -17,7 +17,7 @@ from matplotlib import rc_params_from_file
 
 from . import layout as _layout
 
-__all__ = ["apply", "apply_default", "style_path", "unlock", "use"]
+__all__ = ["apply", "apply_default", "style_path", "text_box", "unlock", "use"]
 
 try:
     __version__ = _pkg_version("komorebi_mpl")
@@ -27,17 +27,24 @@ except PackageNotFoundError:  # running from a source tree that was never instal
 # Path to the 'styles' folder inside the package
 _styles_dir = os.path.join(os.path.dirname(__file__), "styles")
 
-# Read all .mplstyle files in the directory and register them
+# Read all .mplstyle files in the directory
 _stylesheets = {
     p.stem: rc_params_from_file(p, use_default_template=False)
     for p in Path(_styles_dir).glob("*.mplstyle")
 }
 
-# Update Matplotlib's style library with your styles
-style.library.update(_stylesheets)
 
-# Update available styles so they appear in style.available
-style.available[:] = sorted(style.library.keys())
+def _register():
+    """Put the bundled sheets into matplotlib's style library.
+
+    Called on import, and again by :func:`apply` whenever
+    ``plt.style.reload_library()`` has dropped them since.
+    """
+    style.library.update(_stylesheets)
+    style.available[:] = sorted(style.library.keys())
+
+
+_register()
 
 # Becomes True once the user explicitly picks a style via use(). Package
 # defaults applied through apply_default() then step aside, so an explicit
@@ -80,6 +87,8 @@ def apply(
         colorbars / twin axes fit inside the fixed outer box. Always off for
         ``"default"``. The default is True.
     """
+    if style_name in _stylesheets and style_name not in style.library:
+        _register()
     plt.style.use(_spec(style_name, reset))
     _layout._enable(layout and style_name != "default")
 
@@ -95,7 +104,7 @@ def use(style_name: str = "komorebi", *, reset: bool = True, layout: bool = True
     layout engine, so ``plt.figure()`` ... ``plt.savefig()`` gives aligned,
     fixed-size figures with no extra calls (see :func:`apply`). In VS Code /
     Jupyter the inline preview is also switched to the uncropped canvas, so it
-    matches the saved file.
+    matches the saved file; ``layout=False`` or ``"default"`` switches it back.
 
     Example
     -------
@@ -109,10 +118,12 @@ def use(style_name: str = "komorebi", *, reset: bool = True, layout: bool = True
     apply(style_name, reset=reset, layout=layout)
     if layout and style_name != "default":
         _layout._uncrop_inline_preview()
+    else:
+        _layout._restore_inline_preview()
     return plt
 
 
-def apply_default(style_name: str) -> None:
+def apply_default(style_name: str, *, layout: bool = True) -> None:
     """Set a package's default style at import time (guarded).
 
     A no-op once the user has explicitly chosen a style via 'use', so packages
@@ -123,10 +134,40 @@ def apply_default(style_name: str) -> None:
     ----------
     style_name : str
         The package's default registered style name.
+    layout : bool, optional
+        Attach the layout engine to every figure created from now on, as in
+        :func:`apply`. This is process-wide: it also reaches figures the user
+        later styles with plain ``plt.style.use``. Pass False to set only the
+        rcParams. The default is True.
     """
     if _user_locked:
         return
-    apply(style_name)
+    apply(style_name, layout=layout)
+
+
+def text_box(boxstyle: str = "round,pad=0.4", **kwargs) -> dict:
+    """Return a ``bbox`` dict for a text box that matches the legend.
+
+    The style sheets give un-coloured patches (``axvspan``, ``add_patch``,
+    box-plot boxes) a visible colour, so a text box no longer takes its
+    colours from ``patch.*``. Use this to draw one like the legend frame::
+
+        ax.text(0.05, 0.9, "fit", transform=ax.transAxes, bbox=kmpl.text_box())
+
+    Parameters
+    ----------
+    boxstyle : str, optional
+        Any matplotlib box style. The default is ``"round,pad=0.4"``.
+    **kwargs
+        Further ``FancyBboxPatch`` properties; they override the legend's.
+    """
+    return {
+        "boxstyle": boxstyle,
+        "facecolor": plt.rcParams["legend.facecolor"],
+        "edgecolor": plt.rcParams["legend.edgecolor"],
+        "alpha": plt.rcParams["legend.framealpha"],
+        **kwargs,
+    }
 
 
 def unlock() -> None:

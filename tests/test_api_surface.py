@@ -76,21 +76,35 @@ def test_documented_entry_points_are_importable() -> None:
     """The names the README tells people to call must actually be there."""
     import komorebi_mpl
 
-    for name in ("apply", "apply_default", "style_path", "unlock", "use"):
+    for name in ("apply", "apply_default", "style_path", "text_box", "unlock", "use"):
         assert callable(getattr(komorebi_mpl, name, None)), (
             f"komorebi_mpl.{name} is documented but not callable"
         )
+    from komorebi_mpl.layout import KomorebiLayout
+
+    assert callable(KomorebiLayout)
 
 
 def test_version_is_exposed() -> None:
-    """setuptools_scm supplies the version; the package must surface it."""
+    """setuptools_scm supplies the version; the package must surface it.
+
+    When the distribution is installed, ``__version__`` is its metadata
+    version, not the source-tree fallback.
+    """
+    from importlib.metadata import PackageNotFoundError, version
+
     import komorebi_mpl
 
     assert isinstance(komorebi_mpl.__version__, str)
-    assert komorebi_mpl.__version__
+    try:
+        installed = version("komorebi_mpl")
+    except PackageNotFoundError:
+        assert komorebi_mpl.__version__ == "0.0.0.dev0"
+    else:
+        assert komorebi_mpl.__version__ == installed
 
 
-@pytest.mark.parametrize("subpackage", ["", "functions"])
+@pytest.mark.parametrize("subpackage", ["", "functions", "styles"])
 def test_every_subpackage_is_a_real_package(subpackage: str) -> None:
     """An implicit namespace package is silently dropped from the wheel.
 

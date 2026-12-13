@@ -115,9 +115,12 @@ boxplot.capprops.color: "#2C2416"
 boxplot.flierprops.color: "#2C2416"
 boxplot.flierprops.markeredgecolor: "#2C2416"
 
-# ── Text boxes — mirror the legend, so a text box and a legend match ────────
-patch.facecolor: "#EDE8D8"
-patch.edgecolor: "#C8860A"
+# ── Patches — un-coloured shapes (axvspan, add_patch, box-plot boxes) take
+# the first cycle colour, as in stock matplotlib; edges and annotate arrows
+# the text colour. For a text box that matches the legend, pass
+# bbox=komorebi_mpl.text_box().
+patch.facecolor: C0
+patch.edgecolor: "#2C2416"
 
 # ── Colors ──────────────────────────────────────────────────────────────────
 # Forest canopy palette (see header for rationale)

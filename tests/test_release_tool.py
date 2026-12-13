@@ -110,15 +110,58 @@ def _write(text: str) -> pathlib.Path:
     return path
 
 
-def test_the_real_changelog_has_no_unreleased_backlog():
-    """Notes under [Unreleased] at release time are the bug this all guards.
-
-    Not a hard failure - work in progress belongs there. It fails only if the
-    section is left non-empty *and* the newest released section is missing,
-    which is the state that breaks a tag.
-    """
+def test_the_real_changelog_has_a_released_section():
+    """With no released section at all, every tag would fail the gate."""
     sections = changelog.parse_sections(
         (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     )
     released = [v for v in sections if v.lower() != "unreleased"]
     assert released, "no released section at all - every tag would fail"
+
+
+@pytest.mark.parametrize(
+    ("version", "ok"),
+    [
+        ("0.3.0", True),
+        ("0.3.0rc1", True),
+        ("0.3.0.post1", True),
+        ("0.3.0.dev2", True),
+        # setuptools_scm would normalise these, and the publish gate would
+        # then find the built version does not match the tag
+        ("0.3.0.rc1", False),
+        ("0.3.0.a1", False),
+        ("0.3.0abc", False),
+        ("0.3", False),
+    ],
+)
+def test_version_pattern_is_canonical_pep440(version, ok):
+    assert bool(release._VERSION.fullmatch(version)) is ok
+
+
+def _run_cli(monkeypatch, *argv):
+    monkeypatch.setattr(sys, "argv", ["release.py", *argv])
+    release.main()
+
+
+def test_cli_dry_run_leaves_the_file_alone(tmp_path, monkeypatch, capsys):
+    path = tmp_path / "CHANGELOG.md"
+    path.write_text(SAMPLE, encoding="utf-8")
+    _run_cli(monkeypatch, "0.2.0", "--date", "2026-08-02", "--dry-run",
+             "--changelog", str(path))
+    assert path.read_text(encoding="utf-8") == SAMPLE
+    assert "## [0.2.0] - 2026-08-02" in capsys.readouterr().out
+
+
+def test_cli_writes_the_promotion(tmp_path, monkeypatch):
+    path = tmp_path / "CHANGELOG.md"
+    path.write_text(SAMPLE, encoding="utf-8")
+    _run_cli(monkeypatch, "v0.2.0", "--date", "2026-08-02", "--changelog", str(path))
+    assert changelog.notes_for("0.2.0", path) == "### Added\n\n- A new thing."
+
+
+def test_cli_rejects_a_non_canonical_version(tmp_path, monkeypatch):
+    path = tmp_path / "CHANGELOG.md"
+    path.write_text(SAMPLE, encoding="utf-8")
+    with pytest.raises(SystemExit, match="canonical"):
+        _run_cli(monkeypatch, "0.2.0.rc1", "--changelog", str(path))
+    assert path.read_text(encoding="utf-8") == SAMPLE

@@ -2,7 +2,9 @@
 # No grid, outward ticks, only bottom+left spines, generous whitespace,
 # lighter frame, frameless legend.
 #
-# Palette: muted and accessible (ColorBrewer-derived).
+# Palette: muted (ColorBrewer-derived). Not fully colour-blind safe: in
+# simulation green 4DAC26 and amber F4A11D merge for red-blind (protan)
+# viewers, brick D6604D and green 4DAC26 come close for green-blind (deutan).
 #   2166AC  blue
 #   D6604D  brick
 #   4DAC26  green
@@ -12,7 +14,8 @@
 #
 # The grid and minor-tick parameters below are declared for consistency with
 # the other styles but have no visible effect here (axes.grid: False,
-# x/ytick.minor.visible: False) — they define the look if you re-enable them.
+# x/ytick.minor.visible: False) — they define the look if you re-enable them,
+# except grid.alpha: 0.0, so pass an alpha too: ax.grid(True, alpha=0.3).
 #
 # Every komorebi_mpl style declares the same parameters in the same section
 # order; only the values differ.
@@ -116,12 +119,15 @@ boxplot.capprops.color: "#333333"
 boxplot.flierprops.color: "#333333"
 boxplot.flierprops.markeredgecolor: "#333333"
 
-# ── Text boxes — mirror the legend, so a text box and a legend match ────────
-patch.facecolor: "#F5F5F5"
-patch.edgecolor: "#CCCCCC"
+# ── Patches — un-coloured shapes (axvspan, add_patch, box-plot boxes) take
+# the first cycle colour, as in stock matplotlib; edges and annotate arrows
+# the text colour. For a text box that matches the legend, pass
+# bbox=komorebi_mpl.text_box().
+patch.facecolor: C0
+patch.edgecolor: "#1A1A1A"
 
 # ── Colors ──────────────────────────────────────────────────────────────────
-# Muted, accessible palette
+# Muted palette (see the colour-vision note in the header)
 axes.prop_cycle: cycler('color', ['2166AC', 'D6604D', '4DAC26', 'F4A11D', '762A83', '1B7837'])
 image.cmap: viridis
 # Near-black text

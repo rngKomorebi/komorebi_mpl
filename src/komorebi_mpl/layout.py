@@ -9,33 +9,44 @@ engine does them each time a figure is drawn (on screen or in ``savefig``):
   The engine hides it and writes the factor into the label instead:
   ``"Counts (-)"`` -> ``"Counts (×10^3)"``, ``"Δt (ps)"`` -> ``"Δt (×10^3 ps)"``.
   The multiplication sign says what to do with the tick values: a tick at 2.5
-  under "Counts (×10^3)" means 2500 counts.
+  under "Counts (×10^3)" means 2500 counts. Only a plain ``ScalarFormatter``
+  is rewritten, and only when it has no additive offset: an ``EngFormatter``
+  already writes its prefix ("kHz") into the ticks, and an offset ("+10^9")
+  cannot be expressed as a factor, so both keep matplotlib's own display.
+  After a draw, ``ax.get_ylabel()`` returns the rewritten text.
 * **Colorbars and twin axes inside the same outer box.** The plot frame
   shrinks so that the outermost label of a right-hand colorbar or ``twinx``
   axis ends where a plain frame ends (and a ``twiny`` label where its top
   ends). A figure with a colorbar then lines up with a plain one.
 
 Finally, anything that would still stick out of the canvas pushes the frame
-in, so no text is ever cut off.
+in, so no text is ever cut off. A canvas too small for the style's font size
+(the frame would shrink to nothing) gets a warning and constrained layout.
 
 This fixed frame is for figures with one plot (plus its colorbars and twins)
 on a 1x1 grid. Grids of subplots, and single plots with a horizontal or
 left-hand colorbar, are handed to matplotlib's constrained layout instead,
 which keeps every label on the canvas (unless ``fig.subplots_adjust`` was
-called: then the figure keeps those margins). Hand-placed axes are never
-moved. The label rewrite applies to every figure.
+called: then the figure keeps those margins). Hand-placed axes
+(``fig.add_axes``, e.g. an inset) are never moved and do not count as a
+second plot. The label rewrite applies to every figure.
+
+``fig.tight_layout()`` would move the fixed frame, so on a figure with this
+engine it is skipped with a warning. Pass ``layout="tight"`` when creating
+the figure, or ``kmpl.use(name, layout=False)``, to use tight layout.
 
 :func:`komorebi_mpl.use` attaches the engine to every new figure. To use it
 by hand: ``fig.set_layout_engine(KomorebiLayout())``.
 """
 
 import re
+import warnings
 
 import matplotlib.figure as mfigure
 from matplotlib import rcParams
 from matplotlib.font_manager import FontProperties
 from matplotlib.layout_engine import ConstrainedLayoutEngine, LayoutEngine
-from matplotlib.ticker import ScalarFormatter
+from matplotlib.ticker import EngFormatter, ScalarFormatter
 
 __all__ = ["KomorebiLayout"]
 
@@ -44,6 +55,10 @@ _CBAR_PAD_EM = 0.21  # frame -> colorbar
 _CBAR_WIDTH_EM = 0.5
 # Closest any text may come to the canvas edge, in inches (0: just not cut off)
 _EDGE_IN = 0.0
+# Below this frame width or height (figure fraction) the canvas is too small
+# for the style's font size and the engine falls back to constrained layout
+_MIN_FRAME = 0.05
+_MARGINS = ("left", "right", "bottom", "top", "wspace", "hspace")
 
 _UNIT_RE = re.compile(r"\(([^()]*)\)\s*$")
 
@@ -74,9 +89,18 @@ def _order_into_label(axis):
 
     order = 0
     formatter = axis.get_major_formatter()
-    if original and isinstance(formatter, ScalarFormatter):
+    if (
+        original
+        and isinstance(formatter, ScalarFormatter)
+        # EngFormatter subclasses ScalarFormatter from matplotlib 3.10 on, but
+        # its ticks already carry the prefix ("2 kHz"): a factor would scale twice
+        and not isinstance(formatter, EngFormatter)
+    ):
         formatter.set_locs(axis.get_majorticklocs())  # sets orderOfMagnitude
-        order = formatter.orderOfMagnitude
+        # An additive offset ("+10^9") cannot move into the label as a factor;
+        # leave the whole offset text where matplotlib puts it
+        if not formatter.offset:
+            order = formatter.orderOfMagnitude
 
     offset_text = axis.get_offset_text()
     if order:
@@ -106,12 +130,13 @@ def _twins(ax):
 def _single_plot(fig):
     """Return the one main Axes of a single-plot figure, or None.
 
-    Colorbar axes and the later members of a twin group don't count. The main
-    Axes must sit on a 1x1 grid, so hand-placed axes are left alone.
+    Colorbar axes, hand-placed axes (``fig.add_axes``, e.g. an inset) and the
+    later members of a twin group don't count. The main Axes must sit on a
+    1x1 grid.
     """
     mains = []
     for ax in fig.axes:
-        if _is_colorbar(ax):
+        if _is_colorbar(ax) or ax.get_subplotspec() is None:
             continue
         siblings = ax._twinned_axes.get_siblings(ax)
         first = min(siblings, key=fig.axes.index)
@@ -142,14 +167,15 @@ class KomorebiLayout(LayoutEngine):
         super().__init__(**kwargs)
         # Placement for figures the fixed frame does not cover (grids, ...)
         self._fallback = ConstrainedLayoutEngine()
+        # The margins a figure gets without fig.subplots_adjust, as they are
+        # now: comparing against the live rcParams instead would mistake a
+        # later style change for hand-set margins
+        self._default_margins = {k: rcParams[f"figure.subplot.{k}"] for k in _MARGINS}
 
     def _place_otherwise(self, fig):
         """Constrained layout, unless the user set margins by hand."""
         sp = fig.subplotpars
-        user_margins = any(
-            getattr(sp, k) != rcParams[f"figure.subplot.{k}"]
-            for k in ("left", "right", "bottom", "top", "wspace", "hspace")
-        )
+        user_margins = any(getattr(sp, k) != v for k, v in self._default_margins.items())
         if not user_margins:
             self._fallback.execute(fig)
 
@@ -232,52 +258,119 @@ class KomorebiLayout(LayoutEngine):
         if max(over_left, over_bottom, over_right, over_top) > 0:
             left += max(over_left, 0)
             bottom += max(over_bottom, 0)
-            place(
-                frame_right - max(over_right, 0),
-                frame_top - max(over_top, 0),
-                right_deco,
-                cbar_decos,
+            frame_right -= max(over_right, 0)
+            frame_top -= max(over_top, 0)
+            place(frame_right, frame_top, right_deco, cbar_decos)
+
+        # 4) A canvas too small for the font size leaves no frame at all
+        if min(frame_right - left, frame_top - bottom) < _MIN_FRAME:
+            w_in, h_in = fig.get_size_inches()
+            warnings.warn(
+                f"komorebi_mpl: a {w_in:g}x{h_in:g} in figure is too small for "
+                "this style's font size, so the fixed frame does not fit; "
+                "using constrained layout. The styles are sized for 16x10 in.",
+                stacklevel=2,
             )
+            # Start from the sheet's own margins, so the frame keeps a size
+            # even where constrained layout gives up (it then leaves the
+            # axes where they are)
+            left, bottom = sp.left, sp.bottom
+            place(sp.right - len(cbars) * (pad + width), sp.top)
+            self._fallback.execute(fig)
 
 
 # ── Attaching the engine to every new figure ────────────────────────────────
 _enabled = False
 _original_init = None
+_original_tight_layout = None
+# Any of these passed to Figure() is an explicit layout choice, even when it
+# is "none" or False
+_LAYOUT_KWARGS = ("layout", "constrained_layout", "tight_layout")
 
 
 def _patched_init(self, *args, **kwargs):
     _original_init(self, *args, **kwargs)
-    # An explicit layout= (even "none") is the user's choice: leave it
-    if _enabled and kwargs.get("layout") is None and self.get_layout_engine() is None:
+    # An explicit layout choice is the user's: leave it
+    explicit = any(kwargs.get(k) is not None for k in _LAYOUT_KWARGS)
+    if _enabled and not explicit and self.get_layout_engine() is None:
         self.set_layout_engine(KomorebiLayout())
+
+
+def _patched_tight_layout(self, *args, **kwargs):
+    # matplotlib refuses to swap this engine for tight layout once a colorbar
+    # exists (RuntimeError), and otherwise tight layout moves the fixed frame.
+    # Either way the fixed frame is what the user asked for with use()
+    if isinstance(self.get_layout_engine(), KomorebiLayout):
+        warnings.warn(
+            "komorebi_mpl: tight_layout() is skipped on figures with the "
+            "komorebi layout engine, which already keeps every label on the "
+            "canvas. Use plt.figure(layout='tight') or "
+            "kmpl.use(name, layout=False) for tight layout.",
+            stacklevel=2,
+        )
+        return None
+    return _original_tight_layout(self, *args, **kwargs)
 
 
 def _enable(on=True):
     """Attach (or stop attaching) the engine to figures created from now on."""
-    global _enabled, _original_init
+    global _enabled, _original_init, _original_tight_layout
     _enabled = on
     if on and _original_init is None:
         _original_init = mfigure.Figure.__init__
         mfigure.Figure.__init__ = _patched_init
+        _original_tight_layout = mfigure.Figure.tight_layout
+        mfigure.Figure.tight_layout = _patched_tight_layout
+
+
+# The inline backend's print_figure_kwargs before use() changed them; _UNSET
+# while they are untouched
+_UNSET = object()
+_saved_inline_kwargs = _UNSET
+
+
+def _inline_config():
+    """Return the IPython inline backend's config, or None outside it."""
+    try:
+        import matplotlib
+        from IPython import get_ipython
+        from matplotlib_inline.config import InlineBackend
+    except ImportError:
+        return None
+    shell = get_ipython()
+    if shell is None or "inline" not in matplotlib.get_backend():
+        return None
+    return InlineBackend.instance(parent=shell)
 
 
 def _uncrop_inline_preview():
     """Stop the IPython inline backend from cropping the preview.
 
     VS Code / Jupyter display figures with ``bbox_inches="tight"`` by default,
-    so the preview would not match the saved file.
+    so the preview would not match the saved file. The previous setting is
+    kept for :func:`_restore_inline_preview`.
     """
+    global _saved_inline_kwargs
     try:
-        import matplotlib
-        from IPython import get_ipython
-    except ImportError:
-        return
-    shell = get_ipython()
-    if shell is None or "inline" not in matplotlib.get_backend():
-        return
-    try:
-        shell.run_line_magic(
-            "config", "InlineBackend.print_figure_kwargs = {'bbox_inches': None}"
-        )
-    except Exception:  # noqa: BLE001 - a preview nicety must never break use()
+        cfg = _inline_config()
+        if cfg is None:
+            return
+        if _saved_inline_kwargs is _UNSET:
+            _saved_inline_kwargs = dict(cfg.print_figure_kwargs)
+        cfg.print_figure_kwargs = {**cfg.print_figure_kwargs, "bbox_inches": None}
+    except Exception:  # noqa: BLE001, S110 - a preview nicety must never break use()
         pass
+
+
+def _restore_inline_preview():
+    """Undo :func:`_uncrop_inline_preview`, if it changed anything."""
+    global _saved_inline_kwargs
+    if _saved_inline_kwargs is _UNSET:
+        return
+    try:
+        cfg = _inline_config()
+        if cfg is not None:
+            cfg.print_figure_kwargs = _saved_inline_kwargs
+    except Exception:  # noqa: BLE001, S110 - a preview nicety must never break use()
+        pass
+    _saved_inline_kwargs = _UNSET
