@@ -5,6 +5,8 @@ decoration must happen once, keep the axis limits autoscaling gives, leave
 hand-made effects alone, and stay off for the other styles unless asked for.
 """
 
+import inspect
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -27,6 +29,17 @@ def _reset():
 
 def _images(ax):
     return [a for a in ax.get_children() if isinstance(a, AxesImage)]
+
+
+# boxplot(orientation=) arrived in matplotlib 3.10, which deprecates vert=;
+# the declared floor, 3.9, only has vert=
+_HAS_ORIENTATION = "orientation" in inspect.signature(plt.Axes.boxplot).parameters
+
+
+def _boxplot_orientation(orientation):
+    if _HAS_ORIENTATION:
+        return {"orientation": orientation}
+    return {"vert": orientation == "vertical"}
 
 
 def _figure(style, **kwargs):
@@ -122,7 +135,9 @@ def test_boxplot_boxes_get_a_gradient_and_keep_the_outline(orientation):
     for effects in (False, True):
         kmpl.use("night_wave", effects=effects)
         fig, ax = plt.subplots()
-        out = ax.boxplot(data, patch_artist=True, orientation=orientation)
+        out = ax.boxplot(
+            data, patch_artist=True, **_boxplot_orientation(orientation)
+        )
         fig.canvas.draw()
         limits[effects] = [*ax.get_xlim(), *ax.get_ylim()]
     assert len(_images(ax)) == 3
