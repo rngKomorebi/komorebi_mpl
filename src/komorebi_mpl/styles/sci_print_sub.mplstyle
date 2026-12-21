@@ -1,0 +1,135 @@
+# sci_print_sub — submission-ready sci_print: the same look with every text
+# slot at 40.4 pt, sized for print at half text width.
+#
+# sci_print — black, white and grey only, for greyscale journal figures.
+# Lines differ by linestyle and by marker, each unique in the cycle; filled
+# artists (scatter, bars, histograms, fills) by four grey levels, so figures
+# survive greyscale printing without any colour information.
+#
+# Legends (and text boxes drawn with bbox=komorebi_mpl.text_box()) are white
+# with a black border: minimum ink, maximum contrast, and identical in print
+# and on screen.
+#
+# Every komorebi_mpl style declares the same parameters in the same section
+# order; only the values differ.
+
+# ── Fonts ───────────────────────────────────────────────────────────────────
+# Sized for print. A 16x10 in canvas placed at half text width (0.495\linewidth
+# on A4 with 2.5 cm margins) prints at 0.195x, so 40.4 pt here prints at 7.9 pt.
+# In DejaVu Sans that has the x-height of 10 pt Computer Modern: 1 pt below an
+# 11 pt body text. Every text slot uses this one size. DejaVu Sans comes first
+# because the size is matched to its x-height and it ships with matplotlib.
+# Free-floating text boxes have no rcParam of their own, so code should use
+# matplotlib *relative* sizes ('small', 'x-small', ...) to follow the base.
+font.size: 40.4
+axes.titlesize: 40.4
+axes.labelsize: 40.4
+xtick.labelsize: 40.4
+ytick.labelsize: 40.4
+legend.fontsize: 40.4
+figure.titlesize: 40.4
+font.family: sans-serif
+font.sans-serif: DejaVu Sans, Arial, Liberation Sans, Bitstream Vera Sans, sans-serif
+
+# ── Figure ──────────────────────────────────────────────────────────────────
+figure.figsize: 16, 10
+figure.frameon: False
+# Fixed margins, identical in every style, so any two figures saved at 16x10
+# line up frame to frame when placed side by side. They hold the y label, the
+# 2 mm label gap and tick labels up to ~4 characters, and little else. Never
+# use tight_layout or bbox_inches="tight": both move the frame.
+figure.subplot.left: 0.176
+figure.subplot.right: 0.963
+figure.subplot.bottom: 0.205
+figure.subplot.top: 0.972
+figure.facecolor: "#FFFFFF"
+savefig.facecolor: "#FFFFFF"
+# Save the full canvas, never cropped, so every file has the same size
+savefig.bbox: standard
+
+# ── Axes ────────────────────────────────────────────────────────────────────
+axes.facecolor: "#FFFFFF"
+axes.edgecolor: "black"
+axes.linewidth: 1.5
+axes.titlepad: 12
+# 8 pt + 2 mm in print between tick labels and axis label
+axes.labelpad: 37
+# Numbers: scientific notation from 1e3 / 1e-3 on, written as 10^n, no offset
+axes.formatter.limits: -3, 3
+axes.formatter.useoffset: False
+axes.formatter.use_mathtext: True
+axes.spines.top: True
+axes.spines.right: True
+axes.grid: True
+axes.grid.which: both
+
+# ── Ticks ───────────────────────────────────────────────────────────────────
+xtick.top: True
+ytick.right: True
+xtick.direction: in
+ytick.direction: in
+xtick.minor.visible: True
+ytick.minor.visible: True
+xtick.major.size: 10
+ytick.major.size: 10
+# Tick labels 22 pt from the frame, the same in every style: the x and y
+# labels at the bottom-left corner never touch
+xtick.major.pad: 22
+ytick.major.pad: 22
+xtick.major.width: 2
+ytick.major.width: 2
+xtick.minor.size: 5
+ytick.minor.size: 5
+xtick.minor.width: 1.2
+ytick.minor.width: 1.2
+
+# ── Grid — grey, dotted, very faint ────────────────────────────────────────
+grid.color: "#808080"
+grid.linestyle: :
+grid.linewidth: 0.8
+grid.alpha: 0.1
+
+# ── Legend ──────────────────────────────────────────────────────────────────
+legend.frameon: True
+legend.framealpha: 0.9
+legend.facecolor: "#FFFFFF"
+legend.edgecolor: "black"
+legend.numpoints: 1
+legend.scatterpoints: 1
+legend.labelspacing: 0.3
+
+# ── Lines & markers ─────────────────────────────────────────────────────────
+lines.linewidth: 2
+lines.markersize: 7
+lines.solid_capstyle: round
+errorbar.capsize: 4
+
+# ── Box plots ─ matplotlib defaults these to literal black, which is
+# invisible on the dark styles; median/mean already follow the cycle (C1/C2)
+boxplot.boxprops.color: "black"
+boxplot.whiskerprops.color: "black"
+boxplot.capprops.color: "black"
+boxplot.flierprops.color: "black"
+boxplot.flierprops.markeredgecolor: "black"
+
+# ── Patches — un-coloured shapes (axvspan, add_patch, box-plot boxes) take
+# the first cycle colour, as in stock matplotlib; edges and annotate arrows
+# the text colour. For a text box that matches the legend, pass
+# bbox=komorebi_mpl.text_box().
+patch.facecolor: C0
+patch.edgecolor: "black"
+
+# ── Colors ──────────────────────────────────────────────────────────────────
+# Every line is identifiable by its linestyle alone OR its marker alone: six
+# of each, none repeated. Scatter, bar, hist and fill take only the colour, so
+# the first four series get four distinct grey levels (black, mid, dark,
+# light); from the fifth on the greys repeat - add hatching there.
+axes.prop_cycle: (cycler('color', ['000000', '808080', '404040', 'B0B0B0', '000000', '808080']) + cycler('linestyle', ['-', '--', ':', '-.', (0, (3, 1, 1, 1, 1, 1)), (0, (1, 4))]) + cycler('marker', ['o', 's', 'D', '^', 'x', 'v']))
+# Greys starts at white, the axes colour: values at the low end vanish (e.g.
+# scatter points coloured by c=). Set vmin below the data where that matters.
+image.cmap: Greys
+# Black text
+text.color: "black"
+axes.labelcolor: "black"
+xtick.color: "black"
+ytick.color: "black"

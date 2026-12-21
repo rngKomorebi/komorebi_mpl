@@ -1,0 +1,134 @@
+# neon_glow — Rosé Pine Moon colours on a dusky violet-navy, with the
+# night_wave glow and gradient fills switched on by default. Open frame
+# (bottom and left spines only), outward ticks.
+#
+# Palette (Rosé Pine Moon, MIT licence):
+#   EB6F92  love (rose pink)
+#   3E8FB0  pine (teal blue)
+#   F6C177  gold
+#   EA9A97  rose (peach)
+#   9CCFD8  foam (pale cyan)
+#   C4A7E7  iris (lavender)
+#
+# Background: base #232136.
+#
+# Every komorebi_mpl style declares the same parameters in the same section
+# order; only the values differ.
+
+# ── Fonts ───────────────────────────────────────────────────────────────────
+# Sized for daily use: screen, notes and slides. Text is 30 pt, tick labels and
+# legend 28 pt, on the 16x10 in canvas. For a paper, use the submission-ready
+# '_sub' twin (sci_pub_sub, sci_pure_sub, sci_print_sub, minimal_sub): same
+# look, every text slot at 40.4 pt, sized for print at half text width.
+# DejaVu Sans comes first because it ships with matplotlib.
+# Free-floating text boxes have no rcParam of their own, so code should use
+# matplotlib *relative* sizes ('small', 'x-small', ...) to follow the base.
+font.size: 30
+axes.titlesize: 30
+axes.labelsize: 30
+xtick.labelsize: 28
+ytick.labelsize: 28
+legend.fontsize: 28
+figure.titlesize: 30
+font.family: sans-serif
+font.sans-serif: DejaVu Sans, Arial, Liberation Sans, Bitstream Vera Sans, sans-serif
+
+# ── Figure ──────────────────────────────────────────────────────────────────
+figure.figsize: 16, 10
+figure.frameon: False
+# Fixed margins, identical in every style, so any two figures saved at 16x10
+# line up frame to frame when placed side by side. They hold the y label, the
+# 2 mm label gap and tick labels up to ~4 characters, and little else. Never
+# use tight_layout or bbox_inches="tight": both move the frame.
+figure.subplot.left: 0.176
+figure.subplot.right: 0.963
+figure.subplot.bottom: 0.205
+figure.subplot.top: 0.972
+figure.facecolor: "#232136"
+savefig.facecolor: "#232136"
+# Save the full canvas, never cropped, so every file has the same size
+savefig.bbox: standard
+
+# ── Axes ────────────────────────────────────────────────────────────────────
+axes.facecolor: "#232136"
+axes.edgecolor: "#6E6A86"
+axes.linewidth: 1.5
+axes.titlepad: 12
+# 8 pt + 2 mm in print between tick labels and axis label
+axes.labelpad: 37
+# Numbers: scientific notation from 1e3 / 1e-3 on, written as 10^n, no offset
+axes.formatter.limits: -3, 3
+axes.formatter.useoffset: False
+axes.formatter.use_mathtext: True
+axes.spines.top: False
+axes.spines.right: False
+axes.grid: False
+axes.grid.which: both
+
+# ── Ticks ───────────────────────────────────────────────────────────────────
+xtick.top: False
+ytick.right: False
+xtick.direction: out
+ytick.direction: out
+xtick.minor.visible: False
+ytick.minor.visible: False
+xtick.major.size: 10
+ytick.major.size: 10
+# Tick labels 22 pt from the frame (10 pt tick + 12 pt pad), the same
+# in every style: the x and y labels at the bottom-left corner never touch
+xtick.major.pad: 12
+ytick.major.pad: 12
+xtick.major.width: 2
+ytick.major.width: 2
+xtick.minor.size: 5
+ytick.minor.size: 5
+xtick.minor.width: 1.2
+ytick.minor.width: 1.2
+
+# ── Grid — off; Rosé Pine overlay if re-enabled ───────────────────────────────
+grid.color: "#44415A"
+grid.linestyle: -
+grid.linewidth: 1
+grid.alpha: 0.8
+
+# ── Legend ──────────────────────────────────────────────────────────────────
+legend.frameon: True
+legend.framealpha: 0.9
+legend.facecolor: "#2A273F"
+legend.edgecolor: "#44415A"
+legend.numpoints: 1
+legend.scatterpoints: 1
+legend.labelspacing: 0.3
+
+# ── Lines & markers ─────────────────────────────────────────────────────────
+lines.linewidth: 2
+lines.markersize: 6
+lines.solid_capstyle: round
+errorbar.capsize: 4
+
+# ── Box plots ─ matplotlib defaults these to literal black, which is
+# invisible on the dark styles; median/mean already follow the cycle (C1/C2)
+boxplot.boxprops.color: "#E0DEF4"
+boxplot.whiskerprops.color: "#E0DEF4"
+boxplot.capprops.color: "#E0DEF4"
+boxplot.flierprops.color: "#E0DEF4"
+boxplot.flierprops.markeredgecolor: "#E0DEF4"
+
+# ── Patches — un-coloured shapes (axvspan, add_patch, box-plot boxes) take
+# the first cycle colour, as in stock matplotlib; edges and annotate arrows
+# the text colour. For a text box that matches the legend, pass
+# bbox=komorebi_mpl.text_box().
+patch.facecolor: C0
+patch.edgecolor: "#E0DEF4"
+
+# ── Colors ──────────────────────────────────────────────────────────────────
+# Rosé Pine Moon palette (see header)
+axes.prop_cycle: cycler('color', ['EB6F92', '3E8FB0', 'F6C177', 'EA9A97', '9CCFD8', 'C4A7E7'])
+# plasma's low end (#0D0887) is nearly the axes colour: set vmin below the
+# data where the lowest values must stay visible.
+image.cmap: plasma
+# Rosé Pine text (#E0DEF4) for labels, subtle (#908CAA) for tick labels
+text.color: "#E0DEF4"
+axes.labelcolor: "#E0DEF4"
+xtick.color: "#908CAA"
+ytick.color: "#908CAA"

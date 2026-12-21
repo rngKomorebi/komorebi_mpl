@@ -5,7 +5,76 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.0]
+
+**This release changes how existing styles render.** Text is smaller in every
+style (`30` / `28` pt, was `40.4` pt). For the previous print size, switch to
+the matching `_sub` style (`sci_pub` → `sci_pub_sub`, and so on); the other
+styles have no `_sub` twin yet.
+
+### Added
+
+- **Submission-ready styles.** `sci_pub_sub`, `sci_pure_sub`, `sci_print_sub`
+  and `minimal_sub` are copies of their namesakes with every text slot at
+  `40.4` pt, sized for a paper figure printed at half text width.
+- Five dark styles. After the GUI themes, so exported figures match the live
+  view: `cyberpunk`, `midnight` and `high_contrast` (daplis-rtp) and
+  `deep_space` (dapkel-rtp). New: `sci_dark`, a colorblind-safe dark twin of
+  `sci_pub`. Departures from the GUI themes: `cyberpunk` sits on a purple-black,
+  leads with salmon and moves the hot pink to the end, `midnight` sits on a darker navy with a
+  rose-red lead, `high_contrast` runs brighter (amber yellow, cyan, magenta,
+  blue, orange, white) and takes blue where the GUI has chartreuse, which merged
+  with its yellow for deuteranopes, and `deep_space` sits on a deep
+  green-teal with a cycle tuned to it (cyan, amber, coral, lavender, lime,
+  near-white).
+- **`neon_glow` style.** Rosé Pine Moon colours (pink, teal, gold, peach,
+  cyan, lavender) on violet-navy `#232136`, with an open frame (bottom and
+  left spines, outward ticks, no minor ticks). Glow and gradient fills are on
+  by default, as in `night_wave` and `cyberpunk`.
+
+### Fixed
+
+- **Titles were clipped at the top.** The layout engine let text touch the
+  canvas edge, and since text boxes come from font metrics rather than ink,
+  an axes title lost the antialiased tops of its tallest glyphs in every
+  style. Text now keeps 0.05 in from the edge; plain figures keep the same
+  fixed frame, since their labels already sit further in.
+
+### Changed
+
+- **Every style is sized for daily use.** Text is `30` pt and tick labels and
+  legend `28` pt (were `40.4` pt everywhere), for screen, notes and slides.
+  The fixed frame is unchanged. For the print size, use a `_sub` style.
+- **`night_wave`, `cyberpunk` and `neon_glow` glow by default.** Figures in these styles
+  get glowing lines with gradient fills, glowing scatter dots, and gradient
+  bars and box-plot boxes when they are drawn or saved, without calling the helpers. The axis
+  limits are those without the effects, and each artist is decorated once.
+  `use(..., effects=False)` turns it off, `effects=True` on for any style
+  (also on `apply` and `apply_default`). `add_gradient_fill` takes `lines=`; new helper
+  `add_box_gradient` for box plots.
+- **`night_wave` background is less pink.** The ground is `#181826` instead
+  of `#221D2F`, and the legend frame follows (`#28273D`, edge `#545372`). The
+  colour cycle is unchanged.
+- **`komorebi` is green.** It now reads as sunlight through leaves rather than
+  earth: forest green leads, then sunlight gold, leaf green, sky blue, dusk
+  violet and bark, on a pale leaf-green ground `#F7F9EE` (was parchment
+  `#FAF8F0`), with forest-green ink, grid and frame. The new cycle stays apart
+  for deuteranopes and protanopes, which the old gold and leaf green did not.
+- **`dapkel` ticks point outward**, as in `daplis`, so they never sit on the
+  data. The tick labels stay 22 pt from the frame.
+- **README gallery in three groups.** Light, dark and submission-ready
+  styles each get a comparison grid (`docs/gallery/all_styles_light.png`,
+  `all_styles_dark.png`, `all_styles_sub.png`, replacing `all_styles.png`),
+  stacked at the top of the README with links to every style's card; the
+  styles table and cards follow the same order. Every gallery image opens at
+  full size when clicked. The six dark styles that had no card now have one.
+- `examples/plot_examples.py` turns the automatic `night_wave` effects off, so
+  its plain figures stay plain next to the hand-decorated ones.
+- `examples/style_showcase.py --gallery` keeps every grid row the same size,
+  so tiles match across the three grids and the title no longer overlaps
+  the first row.
+- **Images regenerated**: the README gallery, `examples/figures/` and the
+  saving example's output.
 
 ## [0.2.3] - 2026-12-13
 

@@ -438,3 +438,19 @@ def test_title_and_suptitle_stay_clear():
     assert title_top < suptitle_bottom
     assert fig._suptitle.get_window_extent(r).y1 <= fig.bbox.height
 
+
+@pytest.mark.parametrize("style", STYLES)
+def test_title_ink_is_not_clipped(style):
+    """A title's glyphs keep a margin from the top edge, not just its box.
+
+    The text box comes from font metrics; with no margin the box ended flush
+    with the canvas and the antialiased tops of the tallest glyphs were cut.
+    """
+    kmpl.use(style)
+    fig, ax = plt.subplots(dpi=100)
+    ax.plot([0, 1], [0, 1])
+    title = ax.set_title("Title — bdfhklt")
+    ink = _ink(fig, title, "#ff00ff")
+    assert len(ink), style
+    assert ink[:, 1].min() >= 2, f"{style}: title ink reaches the top edge"
+

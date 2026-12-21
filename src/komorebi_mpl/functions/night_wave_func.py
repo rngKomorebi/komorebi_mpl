@@ -1,4 +1,4 @@
-"""Glow and gradient effects for line, scatter, bar and histogram plots.
+"""Glow and gradient effects for line, scatter, bar, histogram and box plots.
 
 Each helper redraws artists already present on an axes, so call them after
 plotting and before saving. Built for the ``night_wave`` style, but they work
@@ -24,6 +24,8 @@ from matplotlib.path import Path
 _GLOW = "is_glow_line"
 _SCATTER_GLOW = "_kmpl_scatter_glow"
 _GRADIENT = "_kmpl_gradient"
+# Set on a line or scatter that has been given a glow
+_GLOWED = "_kmpl_glowed"
 
 
 def _identity(x):
@@ -106,6 +108,7 @@ def make_lines_glow(
             glow_line.set_linewidth(linewidth + (diff_linewidth * n))
             setattr(glow_line, _GLOW, True)
             ax.add_line(glow_line)
+        setattr(line, _GLOWED, True)
 
 
 def _alpha_bounds(alpha_gradientglow):
@@ -129,6 +132,7 @@ def add_gradient_fill(
     alpha_gradientglow: float | tuple[float, float] = 0.45,
     gradient_start: str = "bottom",
     N_sampling_points: int = 50,
+    lines: Line2D | list[Line2D] | None = None,
 ) -> None:
     """
     Add a gradient fill under or around each line in a plot.
@@ -157,6 +161,8 @@ def add_gradient_fill(
     N_sampling_points : int, optional
         Number of points used to sample the gradient. Higher values
         improve visual quality at the cost of performance.
+    lines : matplotlib.lines.Line2D or list of Line2D, optional
+        Specific line(s) to fill under. Defaults to every line on the axes.
     """
     choices = ["min", "max", "top", "bottom", "zero"]
     if gradient_start not in choices:
@@ -171,7 +177,11 @@ def add_gradient_fill(
     autoscale = ax.get_autoscalex_on(), ax.get_autoscaley_on()
     images = []
 
-    for line in ax.get_lines():
+    if lines is None:
+        lines = ax.get_lines()
+    lines = [lines] if isinstance(lines, Line2D) else list(lines)
+
+    for line in lines:
         # don't add gradient fill for glow effect lines, marker-only lines
         # (error-bar caps) or lines outside data coordinates (axvline)
         if (
@@ -369,6 +379,7 @@ def make_scatter_glow(
             **colour,
         )
         setattr(glow, _SCATTER_GLOW, True)
+    setattr(scatter, _GLOWED, True)
 
 
 def _bar_gradient(ax, patches, horizontal):
@@ -482,6 +493,67 @@ def add_hist_gradient(
                 "'barstacked', not 'step' or 'stepfilled'"
             )
         _bar_gradient(ax, patches, horizontal)
+
+
+def add_box_gradient(
+    boxes: list | None = None,
+    ax: plt.Axes | None = None,
+    horizontal: bool = False,
+) -> None:
+    """
+    Fill box-plot boxes with a gradient, as the bars of :func:`add_bar_gradient`.
+
+    Each box fades from transparent at its low end to its fill colour at its
+    high end. The box outline stays; only its fill is replaced. Works on the
+    boxes of ``ax.boxplot(..., patch_artist=True)``: without ``patch_artist``
+    the boxes are lines and have no fill.
+
+    Parameters
+    ----------
+    boxes : list of matplotlib.patches.PathPatch
+        The ``"boxes"`` entry of the dict ``ax.boxplot`` returns.
+    ax : matplotlib.axes.Axes, optional
+        The Matplotlib axes holding the boxes. Defaults to the current axes.
+    horizontal : bool, optional
+        If True (boxes drawn with ``orientation="horizontal"``), the gradient
+        runs left to right instead of bottom to top. Default is False.
+    """
+    if ax is None:
+        ax = plt.gca()
+    X = [[0, 1], [0, 1]] if horizontal else [[1, 1], [0, 0]]
+    autoscale = ax.get_autoscalex_on(), ax.get_autoscaley_on()
+    xlims, ylims = ax.get_xlim(), ax.get_ylim()
+
+    for box in boxes:
+        if not hasattr(box, "get_path") or getattr(box, _GRADIENT, None) is not None:
+            continue  # a Line2D box (no patch_artist), or done already
+        color = mcolors.to_rgba(box.get_facecolor())
+        if color[3] == 0:
+            continue  # an unfilled box
+        trans = box.get_patch_transform() + box.get_transform() - ax.transData
+        bounds = box.get_path().get_extents(trans)
+        cmap = mcolors.LinearSegmentedColormap.from_list(
+            "gradient_cmap", [(*color[:3], 0), color]
+        )
+        im = ax.imshow(
+            X,
+            extent=[bounds.x0, bounds.x1, bounds.y0, bounds.y1],
+            cmap=cmap,
+            zorder=box.get_zorder() - 0.01,
+            interpolation="bicubic",
+            aspect="auto",
+            origin="upper",
+        )
+        im.set_clip_path(box)
+        # boxes have no sticky edges: keep the autoscale margins around them
+        im.sticky_edges.x[:] = []
+        im.sticky_edges.y[:] = []
+        box.set_facecolor("none")
+        setattr(box, _GRADIENT, im)
+
+    ax.set(xlim=xlims, ylim=ylims)
+    ax.set_autoscalex_on(autoscale[0])
+    ax.set_autoscaley_on(autoscale[1])
 
 
 def fancy_plot(func, *args, **kwargs):

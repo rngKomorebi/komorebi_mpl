@@ -15,6 +15,7 @@ import matplotlib.pyplot as plt
 import matplotlib.style as style
 from matplotlib import rc_params_from_file
 
+from . import effects as _effects
 from . import layout as _layout
 
 __all__ = ["apply", "apply_default", "style_path", "text_box", "unlock", "use"]
@@ -65,7 +66,11 @@ def _spec(style_name, reset):
 
 
 def apply(
-    style_name: str = "komorebi", *, reset: bool = True, layout: bool = True
+    style_name: str = "komorebi",
+    *,
+    reset: bool = True,
+    layout: bool = True,
+    effects: bool | None = None,
 ) -> None:
     """Apply a style to the current rcParams *without* closing any figures.
 
@@ -86,14 +91,28 @@ def apply(
         figure created from now on: x10^n moves into the axis labels and
         colorbars / twin axes fit inside the fixed outer box. Always off for
         ``"default"``. The default is True.
+    effects : bool or None, optional
+        Glow and gradient on every figure created from now on, added just
+        before it is drawn (see :mod:`komorebi_mpl.effects`). None, the
+        default, turns them on for ``night_wave``, ``cyberpunk`` and
+        ``neon_glow`` only.
     """
     if style_name in _stylesheets and style_name not in style.library:
         _register()
     plt.style.use(_spec(style_name, reset))
     _layout._enable(layout and style_name != "default")
+    if effects is None:
+        effects = style_name in _effects.STYLES
+    _effects._enable(effects and style_name != "default")
 
 
-def use(style_name: str = "komorebi", *, reset: bool = True, layout: bool = True):
+def use(
+    style_name: str = "komorebi",
+    *,
+    reset: bool = True,
+    layout: bool = True,
+    effects: bool | None = None,
+):
     """Apply a style, lock it as the user's explicit choice, and return pyplot.
 
     Closes all open figures for a clean start and marks the style as
@@ -106,6 +125,10 @@ def use(style_name: str = "komorebi", *, reset: bool = True, layout: bool = True
     Jupyter the inline preview is also switched to the uncropped canvas, so it
     matches the saved file; ``layout=False`` or ``"default"`` switches it back.
 
+    ``night_wave``, ``cyberpunk`` and ``neon_glow`` add glow and gradient fills;
+    ``effects=False`` turns that off, ``effects=True`` turns it on for any
+    style (see :func:`apply`).
+
     Example
     -------
     import komorebi_mpl as kmpl
@@ -115,7 +138,7 @@ def use(style_name: str = "komorebi", *, reset: bool = True, layout: bool = True
     global _user_locked
     _user_locked = True
     plt.close("all")
-    apply(style_name, reset=reset, layout=layout)
+    apply(style_name, reset=reset, layout=layout, effects=effects)
     if layout and style_name != "default":
         _layout._uncrop_inline_preview()
     else:
@@ -123,7 +146,9 @@ def use(style_name: str = "komorebi", *, reset: bool = True, layout: bool = True
     return plt
 
 
-def apply_default(style_name: str, *, layout: bool = True) -> None:
+def apply_default(
+    style_name: str, *, layout: bool = True, effects: bool | None = None
+) -> None:
     """Set a package's default style at import time (guarded).
 
     A no-op once the user has explicitly chosen a style via 'use', so packages
@@ -139,10 +164,13 @@ def apply_default(style_name: str, *, layout: bool = True) -> None:
         :func:`apply`. This is process-wide: it also reaches figures the user
         later styles with plain ``plt.style.use``. Pass False to set only the
         rcParams. The default is True.
+    effects : bool or None, optional
+        Glow and gradient, as in :func:`apply`. The default, None, follows
+        the style.
     """
     if _user_locked:
         return
-    apply(style_name, layout=layout)
+    apply(style_name, layout=layout, effects=effects)
 
 
 def text_box(boxstyle: str = "round,pad=0.4", **kwargs) -> dict:

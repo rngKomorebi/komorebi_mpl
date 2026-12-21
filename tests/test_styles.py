@@ -196,7 +196,7 @@ def test_use_locks_out_package_defaults():
     try:
         komorebi_mpl.use("night_wave")
         komorebi_mpl.apply_default("sci_pub")
-        assert mpl.colors.to_hex(mpl.rcParams["axes.facecolor"]) == "#221d2f"
+        assert mpl.colors.to_hex(mpl.rcParams["axes.facecolor"]) == "#181826"
     finally:
         komorebi_mpl.unlock()
         _reset()
@@ -206,7 +206,7 @@ def test_apply_default_works_when_unlocked():
     komorebi_mpl.unlock()
     try:
         komorebi_mpl.apply_default("night_wave")
-        assert mpl.colors.to_hex(mpl.rcParams["axes.facecolor"]) == "#221d2f"
+        assert mpl.colors.to_hex(mpl.rcParams["axes.facecolor"]) == "#181826"
     finally:
         komorebi_mpl.unlock()
         _reset()
