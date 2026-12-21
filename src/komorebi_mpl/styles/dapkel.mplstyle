@@ -15,20 +15,20 @@
 # order; only the values differ.
 
 # ── Fonts ───────────────────────────────────────────────────────────────────
-# Sized for print. A 16x10 in canvas placed at half text width (0.495\linewidth
-# on A4 with 2.5 cm margins) prints at 0.195x, so 40.4 pt here prints at 7.9 pt.
-# In DejaVu Sans that has the x-height of 10 pt Computer Modern: 1 pt below an
-# 11 pt body text. Every text slot uses this one size. DejaVu Sans comes first
-# because the size is matched to its x-height and it ships with matplotlib.
+# Sized for daily use: screen, notes and slides. Text is 30 pt, tick labels and
+# legend 28 pt, on the 16x10 in canvas. For a paper, use the submission-ready
+# '_sub' twin (sci_pub_sub, sci_pure_sub, sci_print_sub, minimal_sub): same
+# look, every text slot at 40.4 pt, sized for print at half text width.
+# DejaVu Sans comes first because it ships with matplotlib.
 # Free-floating text boxes have no rcParam of their own, so code should use
 # matplotlib *relative* sizes ('small', 'x-small', ...) to follow the base.
-font.size: 40.4
-axes.titlesize: 40.4
-axes.labelsize: 40.4
-xtick.labelsize: 40.4
-ytick.labelsize: 40.4
-legend.fontsize: 40.4
-figure.titlesize: 40.4
+font.size: 30
+axes.titlesize: 30
+axes.labelsize: 30
+xtick.labelsize: 28
+ytick.labelsize: 28
+legend.fontsize: 28
+figure.titlesize: 30
 font.family: sans-serif
 font.sans-serif: DejaVu Sans, Arial, Liberation Sans, Bitstream Vera Sans, sans-serif
 
@@ -64,19 +64,19 @@ axes.spines.right: True
 axes.grid: True
 axes.grid.which: both
 
-# ── Ticks — inward, with minor ticks ────────────────────────────────────────
+# ── Ticks — outward-facing, so they never sit on top of the data ────────────
 xtick.top: True
 ytick.right: True
-xtick.direction: in
-ytick.direction: in
+xtick.direction: out
+ytick.direction: out
 xtick.minor.visible: True
 ytick.minor.visible: True
 xtick.major.size: 10
 ytick.major.size: 10
-# Tick labels 22 pt from the frame, the same in every style: the x and y
-# labels at the bottom-left corner never touch
-xtick.major.pad: 22
-ytick.major.pad: 22
+# Tick labels 22 pt from the frame (10 pt tick + 12 pt pad), the same
+# in every style: the x and y labels at the bottom-left corner never touch
+xtick.major.pad: 12
+ytick.major.pad: 12
 xtick.major.width: 2
 ytick.major.width: 2
 xtick.minor.size: 5

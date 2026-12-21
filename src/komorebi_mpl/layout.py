@@ -53,8 +53,12 @@ __all__ = ["KomorebiLayout"]
 # Colorbar geometry in units of the axis-label font size (em)
 _CBAR_PAD_EM = 0.21  # frame -> colorbar
 _CBAR_WIDTH_EM = 0.5
-# Closest any text may come to the canvas edge, in inches (0: just not cut off)
-_EDGE_IN = 0.0
+# Closest any text may come to the canvas edge, in inches. Not 0: text boxes
+# come from font metrics, not ink, so a title placed flush with the edge loses
+# the antialiased top of its tallest glyphs. 0.05 in (5 px at 100 dpi) stays
+# under the 7 px the x label leaves at the bottom of a plain frame, so plain
+# figures keep the fixed frame.
+_EDGE_IN = 0.05
 # Below this frame width or height (figure fraction) the canvas is too small
 # for the style's font size and the engine falls back to constrained layout
 _MIN_FRAME = 0.05

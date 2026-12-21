@@ -6,12 +6,24 @@
 
 A collection of matplotlib style sheets for scientific plots — from
 publication-ready and greyscale-print-safe to warm parchment and neon-on-dark.
+Light and dark styles are sized for daily work; four submission-ready `_sub`
+twins carry the larger text a paper figure needs.
 
 Every sheet is built on **one shared template**: the same 74 parameters in the
 same order, so styles differ only in their values and switching between them
 never leaves a stray matplotlib default behind.
 
-<img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/all_styles.png" width="900">
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/all_styles_light.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/all_styles_light.png" width="900"></a>
+
+[`daplis`](#style-daplis) · [`dapkel`](#style-dapkel) · [`sci_pure`](#style-sci_pure) · [`sci_pub`](#style-sci_pub) · [`sci_print`](#style-sci_print) · [`minimal`](#style-minimal) · [`komorebi`](#style-komorebi) · [`solarized`](#style-solarized) · [`sci_faded`](#style-sci_faded) · [`earth`](#style-earth)
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/all_styles_dark.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/all_styles_dark.png" width="900"></a>
+
+[`sci_dark`](#style-sci_dark) · [`midnight`](#style-midnight) · [`blueprint`](#style-blueprint) · [`deep_space`](#style-deep_space) · [`high_contrast`](#style-high_contrast) · [`night_wave`](#style-night_wave) · [`cyberpunk`](#style-cyberpunk) · [`neon_glow`](#style-neon_glow)
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/all_styles_sub.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/all_styles_sub.png" width="900"></a>
+
+[`sci_pub_sub`](#style-sci_pub_sub) · [`sci_pure_sub`](#style-sci_pure_sub) · [`sci_print_sub`](#style-sci_print_sub) · [`minimal_sub`](#style-minimal_sub)
 
 ## Installation
 
@@ -116,7 +128,7 @@ without any call; they don't share the fixed frame. `fig.subplots_adjust(...)`
 redefines the outer box, and on a grid it switches the automatic placement
 off. A title or `suptitle` pushes the frame down rather than leaving the
 canvas. The styles are sized for a 16×10 in canvas; on one too small for the
-40 pt text, the engine warns and falls back to constrained layout.
+text, the engine warns and falls back to constrained layout.
 
 Don't use `bbox_inches="tight"`: it crops the canvas and undoes the fixed
 frame. `fig.tight_layout()` is skipped with a warning on figures with the
@@ -127,138 +139,44 @@ already attached the engine with `apply_default()`. In VS Code or Jupyter,
 `use()` also switches the inline preview to the uncropped canvas, so it
 matches the saved file; `use(name, layout=False)` switches it back.
 
-Text is sized for a figure placed at half text width
-(`0.495\linewidth`, A4, 2.5 cm margins), where it prints like 10 pt body text.
-At other widths it scales with the figure.
+The `_sub` styles size text for a figure placed at half text width
+(`0.495\linewidth`, A4, 2.5 cm margins), where it prints like 10 pt body text;
+the daily styles are smaller (30 / 28 pt). At other widths text scales with
+the figure.
 
 ## Styles
 
-| Style | Look | Background | Best for |
-|---|---|---|---|
-| `sci_pub` | colorblind-safe rebeccapurple + Okabe-Ito, linestyle & marker cycling | white | journal figures |
-| `sci_pure` | vivid, clean, linestyle & marker cycling | white | papers, slides |
-| `sci_print` | no colour at all; series told apart by linestyle and marker | white | greyscale print |
-| `sci_faded` | soft desaturated colours, graph-paper grid | aged paper `#F1EBDE` | a gentler paper look |
-| `minimal` | Tufte-inspired; no grid, outward ticks, bottom-left spines only | white | data-forward figures |
-| `solarized` | Ethan Schoonover's Solarized light | `#FDF6E3` | easy on the eyes |
-| `earth` | terracotta, rust, olive, sage | parchment `#F5ECD7` | posters, warm decks |
-| `komorebi` | 木漏れ日 — forest canopy gold, green and sky blue | parchment `#FAF8F0` | posters, talks |
-| `blueprint` | white and ice-blue lines, like a CAD drawing | deep navy `#0D1F3C` | dark slides |
-| `night_wave` | neon synthwave, with optional glow and gradient helpers | `#221D2F` | dark slides |
-| `dapkel` | green-to-blue house style of the dapkel package | white | Kelpie analysis |
-| `daplis` | colorblind-accessible house style of the daplis package, outward ticks | white | LinoSPAD2 analysis |
+The styles come in three groups. **Light** and **dark** styles are sized for
+daily use: text at 30 pt, tick labels and legend at 28 pt, for screens, notes
+and slides. The **submission-ready** styles (suffix `_sub`) are twins of
+`sci_pub`, `sci_pure`, `sci_print` and `minimal` with every text slot at
+40.4 pt, sized for a paper figure printed at half text width (see
+[Style structure](#style-structure)).
+
+```python
+plt = kmpl.use("sci_pub")      # notes, slides, quick looks
+plt = kmpl.use("sci_pub_sub")  # the figure that goes into the paper
+```
 
 Each block below shows a line plot, a histogram with a Gaussian fit, a box plot
 and the annotation set, all in that style.
 
-<details>
-<summary><b>sci_pub</b> — colorblind-safe publication style</summary>
+### Light
 
-Anchored on rebeccapurple and darkorange, with the rest drawn from Okabe-Ito so
-the series stay distinguishable under protanopia, deuteranopia and tritanopia.
-Linestyle and marker cycling give a second differentiation axis, so the figure
-also survives black-and-white reproduction.
+| Style | Look | Background | Best for |
+|---|---|---|---|
+| `daplis` | colorblind-accessible house style of the daplis package, outward ticks | white | LinoSPAD2 analysis |
+| `dapkel` | green-to-blue house style of the dapkel package, outward ticks | white | Kelpie analysis |
+| `sci_pure` | vivid, clean, linestyle & marker cycling | white | papers, slides |
+| `sci_pub` | colorblind-safe rebeccapurple + Okabe-Ito, linestyle & marker cycling | white | journal figures |
+| `sci_print` | no colour at all; series told apart by linestyle and marker | white | greyscale print |
+| `minimal` | Tufte-inspired; no grid, outward ticks, bottom-left spines only | white | data-forward figures |
+| `komorebi` | 木漏れ日 — sunlight through leaves: forest greens, sunlight gold, sky blue | pale leaf `#F7F9EE` | posters, talks |
+| `solarized` | Ethan Schoonover's Solarized light | `#FDF6E3` | easy on the eyes |
+| `sci_faded` | soft desaturated colours, graph-paper grid | aged paper `#F1EBDE` | a gentler paper look |
+| `earth` | terracotta, rust, olive, sage | parchment `#F5ECD7` | posters, warm decks |
 
-<img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_pub.png" width="800">
-</details>
-
-<details>
-<summary><b>sci_pure</b> — clean and vivid</summary>
-
-<img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_pure.png" width="800">
-</details>
-
-<details>
-<summary><b>sci_print</b> — greyscale only</summary>
-
-Black, white and grey only. Lines are told apart by linestyle alone *or* by
-marker alone, so nothing is lost when the journal prints in greyscale.
-Scatter, bars, histograms and fills take only the colour, so the first four
-series get four grey levels; from the fifth on, add hatching. Legends (and
-`kmpl.text_box()` text boxes) are white with a black border, for minimum ink.
-
-<img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_print.png" width="800">
-</details>
-
-<details>
-<summary><b>sci_faded</b> — sun-faded paper</summary>
-
-<img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_faded.png" width="800">
-</details>
-
-<details>
-<summary><b>minimal</b> — Tufte-inspired</summary>
-
-No grid, outward ticks, no minor ticks, only the bottom and left spines, and a
-frameless legend. The grid and minor-tick parameters are still declared in the
-sheet, so re-enabling them gives a coherent look rather than matplotlib defaults.
-
-<img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/minimal.png" width="800">
-</details>
-
-<details>
-<summary><b>solarized</b> — Solarized light</summary>
-
-<img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/solarized.png" width="800">
-</details>
-
-<details>
-<summary><b>earth</b> — warm and natural</summary>
-
-<img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/earth.png" width="800">
-</details>
-
-<details>
-<summary><b>komorebi</b> — 木漏れ日, sunlight through leaves</summary>
-
-The Japanese word for the dappled interplay of light and shadow under a forest
-canopy: deep gold for the sunlight shafts, forest green for the foliage, sky
-blue for the glimpses of sky, sienna for bark, leaf green and a dusk lavender.
-
-<img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/komorebi.png" width="800">
-</details>
-
-<details>
-<summary><b>blueprint</b> — CAD drawing</summary>
-
-<img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/blueprint.png" width="800">
-</details>
-
-<details>
-<summary><b>night_wave</b> — neon on dark</summary>
-
-Heavily inspired by Dominik Haitz's
-[mplcyberpunk](https://github.com/dhaitz/mplcyberpunk). This is the one style
-with helper functions: `komorebi_mpl.functions.night_wave_func` adds glow to
-lines and scatter points, and gradient fills under lines, bars and histograms.
-
-```python
-import numpy as np
-import komorebi_mpl as kmpl
-from komorebi_mpl.functions import night_wave_func
-
-x = np.linspace(0, 10, 200)
-y = np.sin(x)
-
-plt = kmpl.use("night_wave")
-fig, ax = plt.subplots()
-ax.plot(x, y)
-night_wave_func.make_lines_glow(ax)
-```
-
-<img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/night_wave.png" width="800">
-
-Glow and gradient, applied to lines, bars, histograms and scatter:
-
-<img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/examples/figures/night_wave_style%2Bneon%2Bgrad.png" width="700">
-</details>
-
-<details>
-<summary><b>dapkel</b> — green to blue</summary>
-
-<img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/dapkel.png" width="800">
-</details>
-
+<a id="style-daplis"></a>
 <details>
 <summary><b>daplis</b> — publication house style, outward ticks</summary>
 
@@ -268,13 +186,232 @@ histograms, salmon for the full sensor, and so on. Most pairs stay apart for
 colour-blind viewers, but rebeccapurple and darkslateblue merge for red/green
 colour blindness, so don't rely on colour alone for those two.
 
-<img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/daplis.png" width="800">
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/daplis.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/daplis.png" width="800"></a>
+</details>
+
+<a id="style-dapkel"></a>
+<details>
+<summary><b>dapkel</b> — green to blue</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/dapkel.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/dapkel.png" width="800"></a>
+</details>
+
+<a id="style-sci_pure"></a>
+<details>
+<summary><b>sci_pure</b> — clean and vivid</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_pure.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_pure.png" width="800"></a>
+</details>
+
+<a id="style-sci_pub"></a>
+<details>
+<summary><b>sci_pub</b> — colorblind-safe publication style</summary>
+
+Anchored on rebeccapurple and darkorange, with the rest drawn from Okabe-Ito so
+the series stay distinguishable under protanopia, deuteranopia and tritanopia.
+Linestyle and marker cycling give a second differentiation axis, so the figure
+also survives black-and-white reproduction.
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_pub.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_pub.png" width="800"></a>
+</details>
+
+<a id="style-sci_print"></a>
+<details>
+<summary><b>sci_print</b> — greyscale only</summary>
+
+Black, white and grey only. Lines are told apart by linestyle alone *or* by
+marker alone, so nothing is lost when the journal prints in greyscale.
+Scatter, bars, histograms and fills take only the colour, so the first four
+series get four grey levels; from the fifth on, add hatching. Legends (and
+`kmpl.text_box()` text boxes) are white with a black border, for minimum ink.
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_print.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_print.png" width="800"></a>
+</details>
+
+<a id="style-minimal"></a>
+<details>
+<summary><b>minimal</b> — Tufte-inspired</summary>
+
+No grid, outward ticks, no minor ticks, only the bottom and left spines, and a
+frameless legend. The grid and minor-tick parameters are still declared in the
+sheet, so re-enabling them gives a coherent look rather than matplotlib defaults.
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/minimal.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/minimal.png" width="800"></a>
+</details>
+
+<a id="style-komorebi"></a>
+<details>
+<summary><b>komorebi</b> — 木漏れ日, sunlight through leaves</summary>
+
+The Japanese word for the dappled interplay of light and shadow under a forest
+canopy: deep gold for the sunlight shafts, forest green for the foliage, sky
+blue for the glimpses of sky, sienna for bark, leaf green and a dusk lavender.
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/komorebi.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/komorebi.png" width="800"></a>
+</details>
+
+<a id="style-solarized"></a>
+<details>
+<summary><b>solarized</b> — Solarized light</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/solarized.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/solarized.png" width="800"></a>
+</details>
+
+<a id="style-sci_faded"></a>
+<details>
+<summary><b>sci_faded</b> — sun-faded paper</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_faded.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_faded.png" width="800"></a>
+</details>
+
+<a id="style-earth"></a>
+<details>
+<summary><b>earth</b> — warm and natural</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/earth.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/earth.png" width="800"></a>
+</details>
+
+### Dark
+
+| Style | Look | Background | Best for |
+|---|---|---|---|
+| `sci_dark` | `sci_pub` for dark backgrounds: colorblind-safe, linestyle & marker cycling | charcoal `#1C1C1E` | dark slides of paper figures |
+| `midnight` | soft editor-style colours, no glow | deep navy `#0F1522` | calm dark slides |
+| `blueprint` | white and ice-blue lines, like a CAD drawing | deep navy `#0D1F3C` | dark slides |
+| `deep_space` | cyan and amber on deep green-teal, after the dapkel-rtp GUI | `#121C1B` | matching the live view |
+| `high_contrast` | white axes, bright colorblind-safe series led by amber yellow | black | projectors, low vision |
+| `night_wave` | neon synthwave; glow and gradient fills by default | `#181826` | dark slides |
+| `cyberpunk` | hot neon traces; the daplis-rtp GUI default; glow and gradient fills by default | purple-black `#140E1F` | matching the live view |
+| `neon_glow` | Rosé Pine Moon colours (pink, teal, gold, peach, cyan, lavender), open frame; glow and gradient fills by default | violet-navy `#232136` | dark slides |
+
+<a id="style-sci_dark"></a>
+<details>
+<summary><b>sci_dark</b> — sci_pub for dark backgrounds</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_dark.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_dark.png" width="800"></a>
+</details>
+
+<a id="style-midnight"></a>
+<details>
+<summary><b>midnight</b> — calm dark, no glow</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/midnight.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/midnight.png" width="800"></a>
+</details>
+
+<a id="style-blueprint"></a>
+<details>
+<summary><b>blueprint</b> — CAD drawing</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/blueprint.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/blueprint.png" width="800"></a>
+</details>
+
+<a id="style-deep_space"></a>
+<details>
+<summary><b>deep_space</b> — cyan and amber on deep green-teal</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/deep_space.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/deep_space.png" width="800"></a>
+</details>
+
+<a id="style-high_contrast"></a>
+<details>
+<summary><b>high_contrast</b> — for projectors and low vision</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/high_contrast.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/high_contrast.png" width="800"></a>
+</details>
+
+<a id="style-night_wave"></a>
+<details>
+<summary><b>night_wave</b> — neon on dark</summary>
+
+Heavily inspired by Dominik Haitz's
+[mplcyberpunk](https://github.com/dhaitz/mplcyberpunk). `night_wave`,
+`cyberpunk` and `neon_glow` decorate every figure by themselves, just before it is drawn or
+saved: lines glow and get a gradient fill below, scatter dots glow, and bars,
+histogram bars and box-plot boxes (`patch_artist=True`) fade in from
+transparent. The axis limits stay as they
+would be without the effects, and drawing again adds nothing.
+
+```python
+import numpy as np
+import komorebi_mpl as kmpl
+
+x = np.linspace(0, 10, 200)
+
+plt = kmpl.use("night_wave")  # effects=False for plain figures
+fig, ax = plt.subplots()
+ax.plot(x, np.sin(x))
+```
+
+`effects=True` turns them on in any other style. For finer control (glow
+only, other gradient directions, one line), use the helpers in
+`komorebi_mpl.functions.night_wave_func` with `effects=False`; artists
+decorated by hand are not decorated again.
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/night_wave.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/night_wave.png" width="800"></a>
+
+Glow and gradient, applied to lines, bars, histograms and scatter:
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/examples/figures/night_wave_style%2Bneon%2Bgrad.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/examples/figures/night_wave_style%2Bneon%2Bgrad.png" width="700"></a>
+</details>
+
+<a id="style-cyberpunk"></a>
+<details>
+<summary><b>cyberpunk</b> — hot neon, glow by default</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/cyberpunk.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/cyberpunk.png" width="800"></a>
+</details>
+
+<a id="style-neon_glow"></a>
+<details>
+<summary><b>neon_glow</b> — Rosé Pine Moon, glow by default</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/neon_glow.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/neon_glow.png" width="800"></a>
+</details>
+
+### Submission-ready
+
+The same look as their daily twins, with larger text. Compare each card with
+the light one above.
+
+| Style | Look | Background | Best for |
+|---|---|---|---|
+| `sci_pub_sub` | `sci_pub` at submission size | white | journal figures |
+| `sci_pure_sub` | `sci_pure` at submission size | white | papers |
+| `sci_print_sub` | `sci_print` at submission size | white | greyscale print |
+| `minimal_sub` | `minimal` at submission size | white | data-forward paper figures |
+
+<a id="style-sci_pub_sub"></a>
+<details>
+<summary><b>sci_pub_sub</b> — sci_pub at submission size</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_pub_sub.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_pub_sub.png" width="800"></a>
+</details>
+
+<a id="style-sci_pure_sub"></a>
+<details>
+<summary><b>sci_pure_sub</b> — sci_pure at submission size</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_pure_sub.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_pure_sub.png" width="800"></a>
+</details>
+
+<a id="style-sci_print_sub"></a>
+<details>
+<summary><b>sci_print_sub</b> — sci_print at submission size</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_print_sub.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/sci_print_sub.png" width="800"></a>
+</details>
+
+<a id="style-minimal_sub"></a>
+<details>
+<summary><b>minimal_sub</b> — minimal at submission size</summary>
+
+<a href="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/minimal_sub.png"><img src="https://raw.githubusercontent.com/rngKomorebi/komorebi_mpl/main/docs/gallery/minimal_sub.png" width="800"></a>
 </details>
 
 ## Examples
 
 - **[`examples/style_showcase.py`](https://github.com/rngKomorebi/komorebi_mpl/blob/main/examples/style_showcase.py)** — every style
-  rendered across 14 plot types. Run it to produce the full set locally:
+  rendered across 15 plot types. Run it to produce the full set locally:
 
   ```
   python examples/style_showcase.py                  # all styles
@@ -282,12 +419,13 @@ colour blindness, so don't rely on colour alone for those two.
   python examples/style_showcase.py --gallery        # rebuild docs/gallery/
   ```
 
-  Output lands in `examples/figures/showcase/<style>/`, with the same 14
+  Output lands in `examples/figures/showcase/<style>/`, with the same 15
   filenames in every folder — so two styles can be compared by opening the same
   name twice — plus a `00_overview.png` contact sheet per style. The data is
   regenerated from a fixed seed inside each plot function, so every style shows
   identical numbers. This output is gitignored; `docs/gallery/` holds the small
-  committed subset shown above.
+  committed subset shown above: a card per style and one comparison grid per
+  group (`all_styles_light.png`, `all_styles_dark.png`, `all_styles_sub.png`).
 
 - **[`examples/saving/how_to_save.py`](https://github.com/rngKomorebi/komorebi_mpl/blob/main/examples/saving/how_to_save.py)** —
   saving figures that line up: a line plot, a 2D histogram with a colorbar, twin
@@ -304,16 +442,17 @@ Patches, Colors. Only the values differ. That makes styles diffable against each
 other, and it means switching styles never leaves a parameter sitting at a
 matplotlib default that some other style happened to set.
 
-Three conventions are worth knowing:
+Four conventions are worth knowing:
 
-- **Typography is one size, matched to print.** Every text slot (`font.size`,
-  axis labels, tick labels, legend, titles) is `40.4` pt in DejaVu Sans. A
-  16×10 in figure placed at half text width (`0.495\linewidth`, A4, 2.5 cm
-  margins) prints at 0.195×, i.e. 7.9 pt, which matches the x-height of 10 pt
-  Computer Modern — 1 pt below an 11 pt body text. Free-floating text has no
-  rcParam of its own, so in your own code use matplotlib *relative* sizes
-  (`fontsize="small"`, `"x-small"`, ...) — they are fractions of that base and
-  therefore follow the style too.
+- **Two text sizes: daily and submission.** The daily styles set `font.size`,
+  axis labels and titles to `30` pt and tick labels and legend to `28` pt, in
+  DejaVu Sans. The `_sub` styles set every text slot to `40.4` pt: a 16×10 in
+  figure placed at half text width (`0.495\linewidth`, A4, 2.5 cm margins)
+  prints at 0.195×, i.e. 7.9 pt, which matches the x-height of 10 pt Computer
+  Modern — 1 pt below an 11 pt body text. Both share the same fixed frame.
+  Free-floating text has no rcParam of its own, so in your own code use
+  matplotlib *relative* sizes (`fontsize="small"`, `"x-small"`, ...) — they are
+  fractions of that base and therefore follow the style too.
 - **One fixed layout in every style.** `figure.subplot.left/right/bottom/top`
   (`0.176 / 0.963 / 0.205 / 0.972`), the tick-label and axis-label pads and
   `savefig.bbox: standard` are the same everywhere, so any two figures saved at
@@ -394,6 +533,13 @@ pytest
 The tests check that all sheets share one parameter set in one order, apply
 without matplotlib warnings, draw text boxes like the legend, and draw nothing
 that vanishes into its own background — shapes given no colour included.
+
+A new sheet is registered on import from its file name. To show it in the
+gallery, add the name to `LIGHT_STYLES`, `DARK_STYLES` or `SUB_STYLES` in
+`examples/style_showcase.py`, run `python examples/style_showcase.py --gallery`,
+and add its row and card to the matching group under [Styles](#styles). A
+submission-ready twin is a copy of the daily sheet named `<style>_sub` with
+every text slot set to `40.4`.
 
 ## Acknowledgment
 

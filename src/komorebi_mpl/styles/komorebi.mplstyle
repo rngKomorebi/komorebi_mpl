@@ -2,35 +2,35 @@
 # The Japanese word for sunlight filtering through leaves:
 # the dappled interplay of warm light, shadow, and moving foliage.
 #
-# Palette evokes a forest canopy scene:
-#   C8860A  deep gold       — warm sunlight shafts
+# Palette: the canopy first, the sun through it second.
 #   2D6A4F  forest green    — deep foliage
-#   4A86B8  sky blue        — glimpses of sky through the canopy
-#   A0522D  sienna          — bark and earth in warm afternoon light
-#   6BAA25  leaf green      — bright new leaves catching the light
-#   8B7BC8  soft lavender   — cool shadow light, dusk komorebi
+#   F0B400  sunlight gold   — light breaking through the leaves
+#   4E9A06  leaf green      — bright new leaves catching the light
+#   5B9BD5  sky blue        — glimpses of sky through the canopy
+#   7E5AA8  dusk violet     — cool shadow light
+#   8B4513  bark brown      — trunks, kept to the end of the cycle
+# Chosen to stay apart for normal vision and the common colour blindnesses.
 #
-# Background: warm parchment #FAF8F0 — like sunlight on a pale surface
-# filtered through leaves.
+# Background: pale sunlit leaf-green #F7F9EE — light on a forest floor.
 #
 # Every komorebi_mpl style declares the same parameters in the same section
 # order; only the values differ.
 
 # ── Fonts ───────────────────────────────────────────────────────────────────
-# Sized for print. A 16x10 in canvas placed at half text width (0.495\linewidth
-# on A4 with 2.5 cm margins) prints at 0.195x, so 40.4 pt here prints at 7.9 pt.
-# In DejaVu Sans that has the x-height of 10 pt Computer Modern: 1 pt below an
-# 11 pt body text. Every text slot uses this one size. DejaVu Sans comes first
-# because the size is matched to its x-height and it ships with matplotlib.
+# Sized for daily use: screen, notes and slides. Text is 30 pt, tick labels and
+# legend 28 pt, on the 16x10 in canvas. For a paper, use the submission-ready
+# '_sub' twin (sci_pub_sub, sci_pure_sub, sci_print_sub, minimal_sub): same
+# look, every text slot at 40.4 pt, sized for print at half text width.
+# DejaVu Sans comes first because it ships with matplotlib.
 # Free-floating text boxes have no rcParam of their own, so code should use
 # matplotlib *relative* sizes ('small', 'x-small', ...) to follow the base.
-font.size: 40.4
-axes.titlesize: 40.4
-axes.labelsize: 40.4
-xtick.labelsize: 40.4
-ytick.labelsize: 40.4
-legend.fontsize: 40.4
-figure.titlesize: 40.4
+font.size: 30
+axes.titlesize: 30
+axes.labelsize: 30
+xtick.labelsize: 28
+ytick.labelsize: 28
+legend.fontsize: 28
+figure.titlesize: 30
 font.family: sans-serif
 font.sans-serif: DejaVu Sans, Arial, Liberation Sans, Bitstream Vera Sans, sans-serif
 
@@ -45,14 +45,14 @@ figure.subplot.left: 0.176
 figure.subplot.right: 0.963
 figure.subplot.bottom: 0.205
 figure.subplot.top: 0.972
-figure.facecolor: "#FAF8F0"
-savefig.facecolor: "#FAF8F0"
+figure.facecolor: "#F7F9EE"
+savefig.facecolor: "#F7F9EE"
 # Save the full canvas, never cropped, so every file has the same size
 savefig.bbox: standard
 
 # ── Axes ────────────────────────────────────────────────────────────────────
-axes.facecolor: "#FAF8F0"
-axes.edgecolor: "#5A5040"
+axes.facecolor: "#F7F9EE"
+axes.edgecolor: "#3E5641"
 axes.linewidth: 1.5
 axes.titlepad: 12
 # 8 pt + 2 mm in print between tick labels and axis label
@@ -86,8 +86,8 @@ ytick.minor.size: 5
 xtick.minor.width: 1.2
 ytick.minor.width: 1.2
 
-# ── Grid — warm, soft, like dappled shadow ──────────────────────────────────
-grid.color: "#C8B898"
+# ── Grid — pale leaf green, like dappled shadow ─────────────────────────────
+grid.color: "#C5D6B0"
 grid.linestyle: --
 grid.linewidth: 0.8
 grid.alpha: 0.35
@@ -95,8 +95,8 @@ grid.alpha: 0.35
 # ── Legend ──────────────────────────────────────────────────────────────────
 legend.frameon: True
 legend.framealpha: 0.9
-legend.facecolor: "#EDE8D8"
-legend.edgecolor: "#C8860A"
+legend.facecolor: "#EAF1DC"
+legend.edgecolor: "#D4A017"
 legend.numpoints: 1
 legend.scatterpoints: 1
 legend.labelspacing: 0.3
@@ -109,25 +109,25 @@ errorbar.capsize: 4
 
 # ── Box plots ─ matplotlib defaults these to literal black, which is
 # invisible on the dark styles; median/mean already follow the cycle (C1/C2)
-boxplot.boxprops.color: "#2C2416"
-boxplot.whiskerprops.color: "#2C2416"
-boxplot.capprops.color: "#2C2416"
-boxplot.flierprops.color: "#2C2416"
-boxplot.flierprops.markeredgecolor: "#2C2416"
+boxplot.boxprops.color: "#1E2B1F"
+boxplot.whiskerprops.color: "#1E2B1F"
+boxplot.capprops.color: "#1E2B1F"
+boxplot.flierprops.color: "#1E2B1F"
+boxplot.flierprops.markeredgecolor: "#1E2B1F"
 
 # ── Patches — un-coloured shapes (axvspan, add_patch, box-plot boxes) take
 # the first cycle colour, as in stock matplotlib; edges and annotate arrows
 # the text colour. For a text box that matches the legend, pass
 # bbox=komorebi_mpl.text_box().
 patch.facecolor: C0
-patch.edgecolor: "#2C2416"
+patch.edgecolor: "#1E2B1F"
 
 # ── Colors ──────────────────────────────────────────────────────────────────
 # Forest canopy palette (see header for rationale)
-axes.prop_cycle: cycler('color', ['C8860A', '2D6A4F', '4A86B8', 'A0522D', '6BAA25', '8B7BC8'])
+axes.prop_cycle: cycler('color', ['2D6A4F', 'F0B400', '4E9A06', '5B9BD5', '7E5AA8', '8B4513'])
 image.cmap: YlGn
-# Warm dark charcoal text — softer than pure black, like ink on parchment
-text.color: "#2C2416"
-axes.labelcolor: "#2C2416"
-xtick.color: "#2C2416"
-ytick.color: "#2C2416"
+# Deep forest-green ink — softer than pure black
+text.color: "#1E2B1F"
+axes.labelcolor: "#1E2B1F"
+xtick.color: "#1E2B1F"
+ytick.color: "#1E2B1F"

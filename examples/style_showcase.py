@@ -18,8 +18,8 @@ the single-plot figures share one frame. Multi-panel figures get matplotlib's
 constrained layout from the same engine.
 
 ``--gallery`` instead writes the small, committed set under ``docs/gallery/``
-that the README links to: one comparison grid across all styles, plus a
-four-plot card per style.
+that the README links to: one comparison grid per group (light, dark,
+submission-ready), plus a four-plot card per style.
 
 Usage (from the repo root):
     python examples/style_showcase.py                # all styles, full set
@@ -41,19 +41,38 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(_HERE, "figures", "showcase")
 GALLERY_DIR = os.path.join(os.path.dirname(_HERE), "docs", "gallery")
 
-STYLES = [
-    "night_wave",
-    "sci_pure",
-    "sci_faded",
-    "sci_print",
-    "sci_pub",
-    "blueprint",
-    "minimal",
-    "solarized",
-    "earth",
-    "komorebi",
-    "dapkel",
+# The README gallery shows three groups, in this order
+LIGHT_STYLES = [
     "daplis",
+    "dapkel",
+    "sci_pure",
+    "sci_pub",
+    "sci_print",
+    "minimal",
+    "komorebi",
+    "solarized",
+    "sci_faded",
+    "earth",
+]
+DARK_STYLES = [
+    "sci_dark",
+    "midnight",
+    "blueprint",
+    "deep_space",
+    "high_contrast",
+    "night_wave",
+    "cyberpunk",
+    "neon_glow",
+]
+# Submission-ready twins: same look, 40.4 pt text
+SUB_STYLES = ["sci_pub_sub", "sci_pure_sub", "sci_print_sub", "minimal_sub"]
+STYLES = LIGHT_STYLES + DARK_STYLES + SUB_STYLES
+
+# One comparison grid per group: docs/gallery/all_styles_<key>.png
+GALLERY_GROUPS = [
+    ("light", "komorebi_mpl — light styles", LIGHT_STYLES),
+    ("dark", "komorebi_mpl — dark styles", DARK_STYLES),
+    ("sub", "komorebi_mpl — submission-ready styles", SUB_STYLES),
 ]
 
 SEED = 42
@@ -825,7 +844,14 @@ def _montage(paths, ncols, out_path, dpi, suptitle=None, titles=None):
     nrows = -(-len(paths) // ncols)
     with plt.style.context("default"):
         fig, axes = plt.subplots(
-            nrows, ncols, figsize=(7.0 * ncols, 4.4 * nrows), layout="tight"
+            # constrained, not tight: tight lets the suptitle overlap the
+            # first row's titles once the grid is six rows tall
+            # The suptitle gets its own 0.9 in, so a row is the same size
+            # whether the grid has one row or six (tiles match across grids)
+            nrows,
+            ncols,
+            figsize=(7.0 * ncols, 4.4 * nrows + 0.9),
+            layout="constrained",
         )
         flat = np.ravel(np.atleast_1d(axes))
         for i, ax in enumerate(flat):
@@ -870,20 +896,20 @@ def build_gallery(styles) -> None:
         )
 
     if list(styles) != STYLES:
-        # The grid is the one image that shows every style; a subset would
-        # overwrite it with fewer tiles
-        print("  all-styles grid skipped (needs every style; run --gallery alone)")
+        # The grids show whole groups; a subset would overwrite them with
+        # fewer tiles
+        print("  comparison grids skipped (need every style; run --gallery alone)")
         return
-    print("  all-styles comparison grid")
-    tiles = [_grid_tile(s) for s in styles]
-    _montage(
-        tiles,
-        ncols=4,
-        out_path=os.path.join(GALLERY_DIR, "all_styles.png"),
-        dpi=GRID_DPI,
-        suptitle="komorebi_mpl — the same plot in every style",
-        titles=list(styles),
-    )
+    for key, title, group in GALLERY_GROUPS:
+        print(f"  {key} comparison grid")
+        _montage(
+            [_grid_tile(s) for s in group],
+            ncols=4,
+            out_path=os.path.join(GALLERY_DIR, f"all_styles_{key}.png"),
+            dpi=GRID_DPI,
+            suptitle=title,
+            titles=list(group),
+        )
 
 
 # ── main ───────────────────────────────────────────────────────────────────

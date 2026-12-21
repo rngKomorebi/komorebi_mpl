@@ -1,0 +1,140 @@
+# minimal_sub — submission-ready minimal: the same look with every text
+# slot at 40.4 pt, sized for print at half text width.
+#
+# minimal — Tufte-inspired: data-forward, no visual clutter.
+# No grid, outward ticks, only bottom+left spines, generous whitespace,
+# lighter frame, frameless legend.
+#
+# Palette: muted (ColorBrewer-derived). Not fully colour-blind safe: in
+# simulation green 4DAC26 and amber F4A11D merge for red-blind (protan)
+# viewers, brick D6604D and green 4DAC26 come close for green-blind (deutan).
+#   2166AC  blue
+#   D6604D  brick
+#   4DAC26  green
+#   F4A11D  amber
+#   762A83  purple
+#   1B7837  deep green
+#
+# The grid and minor-tick parameters below are declared for consistency with
+# the other styles but have no visible effect here (axes.grid: False,
+# x/ytick.minor.visible: False) — they define the look if you re-enable them,
+# except grid.alpha: 0.0, so pass an alpha too: ax.grid(True, alpha=0.3).
+#
+# Every komorebi_mpl style declares the same parameters in the same section
+# order; only the values differ.
+
+# ── Fonts ───────────────────────────────────────────────────────────────────
+# Sized for print. A 16x10 in canvas placed at half text width (0.495\linewidth
+# on A4 with 2.5 cm margins) prints at 0.195x, so 40.4 pt here prints at 7.9 pt.
+# In DejaVu Sans that has the x-height of 10 pt Computer Modern: 1 pt below an
+# 11 pt body text. Every text slot uses this one size. DejaVu Sans comes first
+# because the size is matched to its x-height and it ships with matplotlib.
+# Free-floating text boxes have no rcParam of their own, so code should use
+# matplotlib *relative* sizes ('small', 'x-small', ...) to follow the base.
+font.size: 40.4
+axes.titlesize: 40.4
+axes.labelsize: 40.4
+xtick.labelsize: 40.4
+ytick.labelsize: 40.4
+legend.fontsize: 40.4
+figure.titlesize: 40.4
+font.family: sans-serif
+font.sans-serif: DejaVu Sans, Arial, Liberation Sans, Bitstream Vera Sans, sans-serif
+
+# ── Figure ──────────────────────────────────────────────────────────────────
+figure.figsize: 16, 10
+figure.frameon: False
+# Fixed margins, identical in every style, so any two figures saved at 16x10
+# line up frame to frame when placed side by side. They hold the y label, the
+# 2 mm label gap and tick labels up to ~4 characters, and little else. Never
+# use tight_layout or bbox_inches="tight": both move the frame.
+figure.subplot.left: 0.176
+figure.subplot.right: 0.963
+figure.subplot.bottom: 0.205
+figure.subplot.top: 0.972
+figure.facecolor: "#FFFFFF"
+savefig.facecolor: "#FFFFFF"
+# Save the full canvas, never cropped, so every file has the same size
+savefig.bbox: standard
+
+# ── Axes — lighter frame, bottom+left spines only (full Tufte look) ──────────
+axes.facecolor: "#FFFFFF"
+axes.edgecolor: "#4D4D4D"
+axes.linewidth: 1.2
+axes.titlepad: 16
+# 8 pt + 2 mm in print between tick labels and axis label
+axes.labelpad: 37
+# Numbers: scientific notation from 1e3 / 1e-3 on, written as 10^n, no offset
+axes.formatter.limits: -3, 3
+axes.formatter.useoffset: False
+axes.formatter.use_mathtext: True
+axes.spines.top: False
+axes.spines.right: False
+axes.grid: False
+axes.grid.which: both
+
+# ── Ticks — outward, bottom+left only, no minor ticks ───────────────────────
+xtick.top: False
+ytick.right: False
+xtick.direction: out
+ytick.direction: out
+xtick.minor.visible: False
+ytick.minor.visible: False
+xtick.major.size: 8
+ytick.major.size: 8
+# Tick labels 22 pt from the frame (8 pt tick + 14 pt pad), the same
+# in every style: the x and y labels at the bottom-left corner never touch
+xtick.major.pad: 14
+ytick.major.pad: 14
+xtick.major.width: 1.2
+ytick.major.width: 1.2
+xtick.minor.size: 4
+ytick.minor.size: 4
+xtick.minor.width: 0.8
+ytick.minor.width: 0.8
+
+# ── Grid — disabled (values kept for consistency; see header) ────────────────
+grid.color: "#DDDDDD"
+grid.linestyle: -
+grid.linewidth: 0.8
+grid.alpha: 0.0
+
+# ── Legend — frameless to reduce ink ────────────────────────────────────────
+legend.frameon: False
+legend.framealpha: 0.9
+legend.facecolor: "#F5F5F5"
+legend.edgecolor: "#CCCCCC"
+legend.numpoints: 1
+legend.scatterpoints: 1
+legend.labelspacing: 0.4
+
+# ── Lines & markers — slightly thinner, no cap clutter ──────────────────────
+lines.linewidth: 1.8
+lines.markersize: 5
+lines.solid_capstyle: butt
+errorbar.capsize: 0
+
+# ── Box plots ─ matplotlib defaults these to literal black, which is
+# invisible on the dark styles; median/mean already follow the cycle (C1/C2)
+boxplot.boxprops.color: "#333333"
+boxplot.whiskerprops.color: "#333333"
+boxplot.capprops.color: "#333333"
+boxplot.flierprops.color: "#333333"
+boxplot.flierprops.markeredgecolor: "#333333"
+
+# ── Patches — un-coloured shapes (axvspan, add_patch, box-plot boxes) take
+# the first cycle colour, as in stock matplotlib; edges and annotate arrows
+# the text colour. For a text box that matches the legend, pass
+# bbox=komorebi_mpl.text_box().
+patch.facecolor: C0
+patch.edgecolor: "#1A1A1A"
+
+# ── Colors ──────────────────────────────────────────────────────────────────
+# Muted palette (see the colour-vision note in the header)
+axes.prop_cycle: cycler('color', ['2166AC', 'D6604D', '4DAC26', 'F4A11D', '762A83', '1B7837'])
+image.cmap: viridis
+# Near-black text
+text.color: "#1A1A1A"
+axes.labelcolor: "#1A1A1A"
+xtick.color: "#333333"
+ytick.color: "#333333"

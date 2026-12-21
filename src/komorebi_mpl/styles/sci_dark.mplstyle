@@ -1,0 +1,137 @@
+# sci_dark — sci_pub for dark slides: colorblind-safe, linestyle cycling.
+# The same anchors as sci_pub (rebeccapurple, darkorange, then Okabe-Ito), with
+# the colours too dark for a dark ground lifted: rebeccapurple to a lavender
+# that stays apart from the sky blue for deuteranopes, Okabe-Ito blue to its
+# sky blue, vermillion to its yellow.
+# Linestyle and marker cycling keep series apart without colour at all.
+#
+# Palette:
+#   9A7FD1  light rebeccapurple
+#   FF8C00  darkorange
+#   56B4E9  Okabe-Ito sky blue
+#   009E73  Okabe-Ito bluish green
+#   F0E442  Okabe-Ito yellow
+#   CC79A7  Okabe-Ito reddish purple
+#
+# Background: charcoal #1C1C1E.
+#
+# Every komorebi_mpl style declares the same parameters in the same section
+# order; only the values differ.
+
+# ── Fonts ───────────────────────────────────────────────────────────────────
+# Sized for daily use: screen, notes and slides. Text is 30 pt, tick labels and
+# legend 28 pt, on the 16x10 in canvas. For a paper, use the submission-ready
+# '_sub' twin (sci_pub_sub, sci_pure_sub, sci_print_sub, minimal_sub): same
+# look, every text slot at 40.4 pt, sized for print at half text width.
+# DejaVu Sans comes first because it ships with matplotlib.
+# Free-floating text boxes have no rcParam of their own, so code should use
+# matplotlib *relative* sizes ('small', 'x-small', ...) to follow the base.
+font.size: 30
+axes.titlesize: 30
+axes.labelsize: 30
+xtick.labelsize: 28
+ytick.labelsize: 28
+legend.fontsize: 28
+figure.titlesize: 30
+font.family: sans-serif
+font.sans-serif: DejaVu Sans, Arial, Liberation Sans, Bitstream Vera Sans, sans-serif
+
+# ── Figure ──────────────────────────────────────────────────────────────────
+figure.figsize: 16, 10
+figure.frameon: False
+# Fixed margins, identical in every style, so any two figures saved at 16x10
+# line up frame to frame when placed side by side. They hold the y label, the
+# 2 mm label gap and tick labels up to ~4 characters, and little else. Never
+# use tight_layout or bbox_inches="tight": both move the frame.
+figure.subplot.left: 0.176
+figure.subplot.right: 0.963
+figure.subplot.bottom: 0.205
+figure.subplot.top: 0.972
+figure.facecolor: "#1C1C1E"
+savefig.facecolor: "#1C1C1E"
+# Save the full canvas, never cropped, so every file has the same size
+savefig.bbox: standard
+
+# ── Axes ────────────────────────────────────────────────────────────────────
+axes.facecolor: "#1C1C1E"
+axes.edgecolor: "#E0E0E0"
+axes.linewidth: 1.5
+axes.titlepad: 12
+# 8 pt + 2 mm in print between tick labels and axis label
+axes.labelpad: 37
+# Numbers: scientific notation from 1e3 / 1e-3 on, written as 10^n, no offset
+axes.formatter.limits: -3, 3
+axes.formatter.useoffset: False
+axes.formatter.use_mathtext: True
+axes.spines.top: True
+axes.spines.right: True
+axes.grid: True
+axes.grid.which: both
+
+# ── Ticks ───────────────────────────────────────────────────────────────────
+xtick.top: True
+ytick.right: True
+xtick.direction: in
+ytick.direction: in
+xtick.minor.visible: True
+ytick.minor.visible: True
+xtick.major.size: 10
+ytick.major.size: 10
+# Tick labels 22 pt from the frame, the same in every style: the x and y
+# labels at the bottom-left corner never touch
+xtick.major.pad: 22
+ytick.major.pad: 22
+xtick.major.width: 2
+ytick.major.width: 2
+xtick.minor.size: 5
+ytick.minor.size: 5
+xtick.minor.width: 1.2
+ytick.minor.width: 1.2
+
+# ── Grid — on, faint ────────────────────────────────────────────────────────
+grid.color: "#BFBFBF"
+grid.linestyle: --
+grid.linewidth: 0.8
+grid.alpha: 0.15
+
+# ── Legend ──────────────────────────────────────────────────────────────────
+legend.frameon: True
+legend.framealpha: 0.9
+legend.facecolor: "#2A2533"
+legend.edgecolor: "#9A7FD1"
+legend.numpoints: 1
+legend.scatterpoints: 1
+legend.labelspacing: 0.3
+
+# ── Lines & markers ─────────────────────────────────────────────────────────
+lines.linewidth: 2.5
+lines.markersize: 7
+lines.solid_capstyle: round
+errorbar.capsize: 4
+
+# ── Box plots ─ matplotlib defaults these to literal black, which is
+# invisible on the dark styles; median/mean already follow the cycle (C1/C2)
+boxplot.boxprops.color: "#E0E0E0"
+boxplot.whiskerprops.color: "#E0E0E0"
+boxplot.capprops.color: "#E0E0E0"
+boxplot.flierprops.color: "#E0E0E0"
+boxplot.flierprops.markeredgecolor: "#E0E0E0"
+
+# ── Patches — un-coloured shapes (axvspan, add_patch, box-plot boxes) take
+# the first cycle colour, as in stock matplotlib; edges and annotate arrows
+# the text colour. For a text box that matches the legend, pass
+# bbox=komorebi_mpl.text_box().
+patch.facecolor: C0
+patch.edgecolor: "#F2F2F2"
+
+# ── Colors ──────────────────────────────────────────────────────────────────
+# Colorblind-safe palette (see header), with linestyle and marker cycling
+axes.prop_cycle: (cycler('color', ['9A7FD1', 'FF8C00', '56B4E9', '009E73', 'F0E442', 'CC79A7']) + cycler('linestyle', ['-', '-', '--', '--', '-.', '-.']) + cycler('marker', ['o', 's', 'D', '^', 'x', 'v']))
+# inferno is perceptually uniform and colorblind-safe; its black low end sits
+# just below the axes colour, so set vmin below the data where it matters.
+image.cmap: inferno
+# Near-white text
+text.color: "#F2F2F2"
+axes.labelcolor: "#F2F2F2"
+xtick.color: "#E0E0E0"
+ytick.color: "#E0E0E0"

@@ -23,7 +23,7 @@ from komorebi_mpl.functions import night_wave_func as nwf  # noqa: E402
 
 @pytest.fixture(autouse=True)
 def _night_wave():
-    kmpl.use("night_wave")
+    kmpl.use("night_wave", effects=False)  # the helpers by hand, not the automatic effects
     yield
     kmpl.use("default")
     kmpl.unlock()
