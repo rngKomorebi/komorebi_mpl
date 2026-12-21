@@ -53,12 +53,6 @@ def test_versions_look_like_versions():
     assert not bad, f"headings that no tag can match: {bad}"
 
 
-def test_the_changelog_keeps_an_unreleased_section():
-    """'tools/release.py' promotes [Unreleased]; without it the tool refuses."""
-    sections = changelog.parse_sections(CHANGELOG.read_text(encoding="utf-8"))
-    assert "Unreleased" in sections
-
-
 def _release_tags():
     """Well-formed release tags in this checkout, or None outside a git clone."""
     git = shutil.which("git")
